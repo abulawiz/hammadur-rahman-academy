@@ -9,21 +9,15 @@ import {
   Users, 
   Bell, 
   Phone, 
-  UserCheck, 
-  Sparkles, 
   ChevronRight, 
   BookOpen, 
   Atom, 
   Scroll, 
   TrendingUp, 
   HeartHandshake, 
-  ShieldCheck,
   FileCheck,
   MapPin,
-  Clock,
-  Sun,
-  Moon,
-  LogOut
+  Clock
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -33,11 +27,8 @@ interface SidebarProps {
   setActiveSection: (section: string) => void;
   onOpenPortal: () => void;
   onOpenApply: () => void;
-  onOpenAdmin: () => void;
   isDarkMode: boolean;
   onToggleDarkMode: () => void;
-  adminUser?: any;
-  onLogout?: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -47,11 +38,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   setActiveSection,
   onOpenPortal,
   onOpenApply,
-  onOpenAdmin,
-  isDarkMode,
-  onToggleDarkMode,
-  adminUser,
-  onLogout,
 }) => {
   const handleNavClick = (sectionId: string, href: string) => {
     setActiveSection(sectionId);
@@ -66,12 +52,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'home', label: 'Home Page', href: '#home', icon: <Home className="w-4 h-4" /> },
     { id: 'about', label: "About & Principal's Welcome", href: '#about', icon: <Info className="w-4 h-4" /> },
     { id: 'academics', label: 'Academic Programs', href: '#academics', icon: <GraduationCap className="w-4 h-4" /> },
-    { id: 'admissions', label: 'Admissions 2026/2027', href: '#admissions', icon: <FileCheck className="w-4 h-4" /> },
+    { id: 'admissions', label: 'Admissions', href: '#admissions', icon: <FileCheck className="w-4 h-4" /> },
     { id: 'facilities', label: 'Campus Infrastructure', href: '#facilities', icon: <Building2 className="w-4 h-4" /> },
-    { id: 'student-life', label: 'Student & Boarding Life', href: '#student-life', icon: <Users className="w-4 h-4" /> },
+    { id: 'student-life', label: 'Student life & wellbeing', href: '#student-life', icon: <Users className="w-4 h-4" /> },
     { id: 'news', label: 'Bulletins & Term Calendar', href: '#news', icon: <Bell className="w-4 h-4" /> },
     { id: 'contact', label: 'Contact & Lafia Location', href: '#contact', icon: <Phone className="w-4 h-4" /> },
-    { id: 'admin', label: 'Admin Portal & Login', href: '#admin', icon: <ShieldCheck className="w-4 h-4" /> },
   ];
 
 
@@ -96,7 +81,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Sidebar Drawer Container */}
       <aside
-        className={`fixed top-0 left-0 bottom-0 w-80 sm:w-96 bg-gradient-to-b from-[#021d15] via-emerald-950 to-[#022c22] text-white z-50 shadow-2xl border-r border-school-gold/30 transform transition-transform duration-300 ease-in-out flex flex-col ${
+        className={`fixed top-0 left-0 bottom-0 w-80 sm:w-96 bg-[#046a38] text-white z-50 shadow-2xl border-r border-school-gold/30 transform transition-transform duration-300 ease-in-out flex flex-col ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -132,135 +117,38 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Scrollable Navigation Body */}
         <div className="flex-1 overflow-y-auto px-4 py-5 space-y-6">
           
-          {/* Quick Accreditation Ribbon */}
-          <div className="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between text-xs">
+          <div className="rounded-xl border border-school-gold/30 bg-[#03542c] p-3.5 text-xs shadow-md">
             <div className="flex items-center gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-              <div className="text-[11px] text-slate-300">
-                <span className="font-bold text-white">WAEC & NECO: </span>
-                <strong className="text-school-gold">4260189</strong>
+              <MapPin className="h-4 w-4 shrink-0 text-school-gold" aria-hidden="true" />
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-200">Campus location</p>
+                <p className="mt-1 text-xs font-semibold text-white">Lafia, Nasarawa State</p>
               </div>
             </div>
-
-            {/* Theme Toggle Button */}
-            <button
-              onClick={onToggleDarkMode}
-              className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1.5 transition-colors border border-white/10 text-school-gold"
-            >
-              {isDarkMode ? (
-                <>
-                  <Sun className="w-3.5 h-3.5 text-amber-300" />
-                  <span className="text-[10px] text-white">Light Mode</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="w-3.5 h-3.5 text-school-goldLight" />
-                  <span className="text-[10px] text-white">Black / Dark</span>
-                </>
-              )}
-            </button>
           </div>
 
-          {/* Quick Services & Portals (Moved from Top Bar) */}
           <div className="space-y-2.5">
-            <p className="text-[10px] font-black uppercase tracking-wider text-school-gold px-1 flex items-center gap-1.5">
-              <Sparkles className="w-3 h-3 text-school-gold" />
-              <span>Student & Parent Portals</span>
-            </p>
-
-            {/* Apply Online */}
+            <p className="text-[10px] font-bold uppercase tracking-wider text-school-gold px-1">Families & admissions</p>
             <button
               onClick={() => {
                 onClose();
                 onOpenApply();
               }}
-              className="w-full py-3 px-3.5 rounded-xl bg-gradient-to-r from-school-gold via-amber-400 to-amber-500 hover:from-amber-400 hover:to-school-goldHover text-[#022419] text-xs font-black flex items-center justify-between shadow-gold-glow transition-all transform hover:scale-[1.02]"
-              title="Apply Online for 2026/2027 Admission"
+              className="w-full rounded-xl bg-amber-400 px-3.5 py-3 text-left text-xs font-bold text-emerald-950 transition-colors hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
-              <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-lg bg-[#022419]/20 flex items-center justify-center">
-                  <Sparkles className="w-4 h-4 text-[#022419]" />
-                </div>
-                <div className="text-left">
-                  <div className="font-black text-xs leading-tight">Apply Online</div>
-                  <div className="text-[10px] font-bold text-[#022419]/80">2026/2027 Admission Form</div>
-                </div>
-              </div>
-              <ChevronRight className="w-4 h-4 text-[#022419]" />
+              <span className="block">Ask about admissions</span>
+              <span className="mt-1 block text-[10px] font-medium text-emerald-900/80">Contact the school for current intake details</span>
             </button>
-
-            {/* Student Result Portal */}
             <button
               onClick={() => {
                 onClose();
                 onOpenPortal();
               }}
-              className="w-full py-3 px-3.5 rounded-xl bg-emerald-900/90 hover:bg-emerald-800 text-white text-xs font-bold flex items-center justify-between border border-school-gold/40 shadow-sm transition-all transform hover:scale-[1.02]"
-              title="Open Student Result Checker"
+              className="w-full rounded-xl border border-emerald-700 bg-[#034d28] px-3.5 py-3 text-left text-xs font-semibold text-white transition-colors hover:border-school-gold/60 hover:bg-[#023a1e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-school-gold"
             >
-              <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-lg bg-school-gold/20 flex items-center justify-center border border-school-gold/40">
-                  <UserCheck className="w-4 h-4 text-school-gold" />
-                </div>
-                <div className="text-left">
-                  <div className="font-bold text-xs text-white leading-tight">Student Result Portal</div>
-                  <div className="text-[10px] text-emerald-300">Termly Online Checker</div>
-                </div>
-              </div>
-              <ChevronRight className="w-4 h-4 text-school-gold" />
+              <span className="block">Student & parent support</span>
+              <span className="mt-1 block text-[10px] font-medium text-emerald-200">Contact the school office directly</span>
             </button>
-
-            {/* Admin Management Status / Controls */}
-            {adminUser ? (
-              <div className="p-3 rounded-xl bg-emerald-900/60 border border-school-gold/50 space-y-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                    <span className="text-xs font-bold text-school-gold truncate max-w-[170px]">
-                      {adminUser.fullName || adminUser.username}
-                    </span>
-                  </div>
-                  <span className="text-[9px] bg-emerald-800 text-emerald-200 px-1.5 py-0.5 rounded font-bold">
-                    Active
-                  </span>
-                </div>
-                <div className="grid grid-cols-2 gap-2 pt-1">
-                  <button
-                    onClick={() => {
-                      onClose();
-                      onOpenAdmin();
-                    }}
-                    className="py-1.5 px-2 bg-school-gold hover:bg-amber-400 text-emerald-950 rounded-lg text-xs font-bold text-center transition-colors shadow-sm"
-                  >
-                    Dashboard
-                  </button>
-                  <button
-                    onClick={() => {
-                      onClose();
-                      if (onLogout) onLogout();
-                    }}
-                    className="py-1.5 px-2 bg-red-600/30 hover:bg-red-600 text-red-200 hover:text-white rounded-lg text-xs font-bold flex items-center justify-center gap-1 transition-colors"
-                  >
-                    <LogOut className="w-3 h-3" />
-                    <span>Log Out</span>
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <button
-                onClick={() => {
-                  onClose();
-                  handleNavClick('admin', '#admin');
-                }}
-                className="w-full py-2.5 px-3.5 rounded-xl bg-emerald-950/80 hover:bg-emerald-900 text-emerald-100 text-xs font-semibold flex items-center justify-between border border-emerald-700/60 transition-colors"
-              >
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-school-gold" />
-                  <span>Admin Login & Staff Access</span>
-                </div>
-                <ChevronRight className="w-4 h-4 opacity-40 text-school-gold" />
-              </button>
-            )}
           </div>
 
           {/* Main Navigation Sections */}

@@ -123,14 +123,11 @@ export function App() {
       <Navbar
         onOpenPortal={() => setIsPortalOpen(true)}
         onOpenApply={() => setIsApplyOpen(true)}
-        onOpenAdmin={() => setIsAdminOpen(true)}
         activeSection={activeSection}
         setActiveSection={setActiveSection}
         onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}
         isDarkMode={isDarkMode}
         onToggleDarkMode={toggleDarkMode}
-        adminUser={adminUser}
-        onLogout={handleAdminLogout}
       />
 
       {/* Slide-out Campus Navigation Sidebar */}
@@ -141,11 +138,8 @@ export function App() {
         setActiveSection={setActiveSection}
         onOpenPortal={() => setIsPortalOpen(true)}
         onOpenApply={() => setIsApplyOpen(true)}
-        onOpenAdmin={() => setIsAdminOpen(true)}
         isDarkMode={isDarkMode}
         onToggleDarkMode={toggleDarkMode}
-        adminUser={adminUser}
-        onLogout={handleAdminLogout}
       />
 
       <main>
