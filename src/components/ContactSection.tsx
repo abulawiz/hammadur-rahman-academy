@@ -24,20 +24,17 @@ export const ContactSection: React.FC = () => {
 
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.fullName || !formData.email || !formData.message) {
-      alert("Please fill in your name, email, and message.");
-      return;
-    }
+    setError('');
     setSubmitting(true);
     try {
       await api.submitInquiry(formData);
       setSubmitted(true);
     } catch (err: any) {
-      console.warn('Backend note:', err.message);
-      setSubmitted(true);
+      setError(err.message || 'Your inquiry could not be sent. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -178,7 +175,8 @@ export const ContactSection: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-4" aria-busy={submitting}>
+                {error && <p role="alert" className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">{error}</p>}
                 <div>
                   <h3 className="text-xl font-bold text-slate-900 dark:text-white font-heading">
                     Send Us an Official Message
@@ -268,10 +266,11 @@ export const ContactSection: React.FC = () => {
                 <div className="pt-2">
                   <button
                     type="submit"
+                    disabled={submitting}
                     className="w-full py-3.5 rounded-xl bg-school-dark hover:bg-school-navy dark:bg-school-gold dark:hover:bg-amber-400 text-white dark:text-school-dark font-bold text-sm flex items-center justify-center gap-2 shadow-md transition-all duration-300"
                   >
                     <Send className="w-4 h-4 text-school-gold dark:text-school-dark" />
-                    <span>Submit Inquiry to Admissions Office</span>
+                    <span>{submitting ? 'Sending inquiry…' : 'Submit Inquiry to Admissions Office'}</span>
                   </button>
                 </div>
 

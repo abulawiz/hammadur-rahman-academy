@@ -1,4 +1,4 @@
-import type { Announcement, AcademicProgram, Facility, Testimonial, StaffMember, EventItem, StudentResultDemo } from '../types';
+import type { Announcement, AcademicProgram, Facility, Testimonial, StaffMember } from '../types';
 
 export const SCHOOL_INFO = {
   name: "Hammadur Rahman Academy Secondary School",
@@ -272,59 +272,6 @@ export const TESTIMONIALS: Testimonial[] = [
     avatar: "/images/avatar-alumnus.jpg"
   }
 ];
-
-export const UPCOMING_EVENTS: EventItem[] = [
-  {
-    id: "ev-1",
-    title: "1st Batch Entrance Examination 2026/2027",
-    date: "Saturday, August 8, 2026",
-    time: "8:30 AM – 1:00 PM",
-    venue: "School Examination Hall, Main Campus, Lafia",
-    category: "Admissions",
-    description: "Written paper tests in Mathematics, English Studies, and General Aptitude for JSS1, JSS2, and SSS1 entrants."
-  },
-  {
-    id: "ev-2",
-    title: "Valedictory Service & Speech and Prize-Giving Day",
-    date: "Thursday, September 10, 2026",
-    time: "10:00 AM – 3:00 PM",
-    venue: "Academy Convocation Ground, Lafia",
-    category: "Celebration",
-    description: "Honoring the graduating Class of 2026 and rewarding outstanding academic scholars, best teachers, and sport stars."
-  },
-  {
-    id: "ev-3",
-    title: "PTA General Assembly & Academic Review Meeting",
-    date: "Saturday, September 26, 2026",
-    time: "9:00 AM Prompt",
-    venue: "Multipurpose Hall, Lafia Campus",
-    category: "Parent Relations",
-    description: "Interactive session between school management, parents, and guardians on student progress and welfare initiatives."
-  }
-];
-
-export const DEMO_STUDENT_RESULT: StudentResultDemo = {
-  studentName: "Mustapha Ibrahim Al-Hassan",
-  admissionNo: "HRA/2024/048",
-  classGrade: "Senior Secondary School 2 (Science - Diamond)",
-  term: "Third Term (Promotion Assessment)",
-  session: "2025 / 2026 Academic Session",
-  attendance: "118 / 120 Days (98.3%)",
-  position: "2nd out of 48 Students",
-  averageScore: 89.2,
-  principalRemark: "An exceptionally diligent, brilliant, and well-behaved young man. He shows tremendous aptitude in the Sciences and embodies the true spirit of Hammadur Rahman Academy.",
-  grades: [
-    { subject: "English Language & Oral Speech", caScore: 28, examScore: 61, total: 89, grade: "A1", remark: "Distinction" },
-    { subject: "General Mathematics & Trigonometry", caScore: 29, examScore: 66, total: 95, grade: "A1", remark: "Exceptional" },
-    { subject: "Physics & Applied Mechanics", caScore: 27, examScore: 63, total: 90, grade: "A1", remark: "Distinction" },
-    { subject: "Chemistry & Laboratory Practice", caScore: 26, examScore: 60, total: 86, grade: "A1", remark: "Distinction" },
-    { subject: "Biology & Cell Genetics", caScore: 28, examScore: 59, total: 87, grade: "A1", remark: "Distinction" },
-    { subject: "Further Mathematics", caScore: 25, examScore: 58, total: 83, grade: "B2", remark: "Very Good" },
-    { subject: "Islamic Religious Studies (IRS)", caScore: 30, examScore: 65, total: 95, grade: "A1", remark: "Outstanding" },
-    { subject: "Civic & Moral Education", caScore: 28, examScore: 60, total: 88, grade: "A1", remark: "Distinction" },
-    { subject: "Computer Studies & ICT", caScore: 29, examScore: 64, total: 93, grade: "A1", remark: "Outstanding" }
-  ]
-};
 
 export const ADMISSION_STEPS = [
   {

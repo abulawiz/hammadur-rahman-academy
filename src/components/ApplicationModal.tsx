@@ -21,6 +21,7 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({ isOpen, onCl
   const [isSuccess, setIsSuccess] = useState(false);
   const [refNumber, setRefNumber] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   // Form State
   const [formData, setFormData] = useState({
@@ -46,20 +47,17 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({ isOpen, onCl
   const handleNext = async (e: React.FormEvent) => {
     e.preventDefault();
     if (step < 3) {
+      setError('');
       setStep(step + 1);
     } else {
+      setError('');
       setLoading(true);
       try {
-        // Save to SQLite backend
         const res = await api.submitApplication(formData);
         setRefNumber(res.refNumber);
         setIsSuccess(true);
       } catch (err: any) {
-        console.warn('Backend note:', err.message);
-        // Fallback reference number
-        const randomRef = `HRA-ADM-${Math.floor(100000 + Math.random() * 900000)}`;
-        setRefNumber(randomRef);
-        setIsSuccess(true);
+        setError(err.message || 'Your application could not be submitted. Please try again.');
       } finally {
         setLoading(false);
       }

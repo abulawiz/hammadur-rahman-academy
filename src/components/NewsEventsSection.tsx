@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { ANNOUNCEMENTS, UPCOMING_EVENTS } from '../data/schoolData';
+import React, { useState } from 'react';
+import useSWR from 'swr';
 import { api } from '../services/api';
-import { 
-  Bell, 
-  Calendar, 
-  Clock, 
-  MapPin, 
+import {
+  Bell,
+  Calendar,
+  Clock,
+  MapPin,
   FileText,
   AlertCircle,
   Database
@@ -13,28 +13,18 @@ import {
 
 export const NewsEventsSection: React.FC = () => {
   const [selectedFilter, setSelectedFilter] = useState<string>('All');
-  const [liveAnnouncements, setLiveAnnouncements] = useState<any[]>(ANNOUNCEMENTS);
-
   const categories = ['All', 'Admissions', 'Academic', 'Events'];
-
-  useEffect(() => {
-    loadAnnouncements();
-  }, [selectedFilter]);
-
-  const loadAnnouncements = async () => {
-    try {
-      const data = await api.getAnnouncements(selectedFilter);
-      if (data && data.length > 0) {
-        setLiveAnnouncements(data);
-      }
-    } catch {
-      // Keep static defaults on error
-    }
-  };
-
-  const filteredAnnouncements = selectedFilter === 'All'
-    ? liveAnnouncements
-    : liveAnnouncements.filter(a => a.category === selectedFilter);
+  const { data: liveAnnouncements = [], error: announcementError, isLoading: loadingAnnouncements } = useSWR(
+    ['announcements', selectedFilter],
+    ([, category]) => api.getAnnouncements(category as string),
+  );
+  const { data: examSchedules = [], error: calendarError, isLoading: calendarLoading } = useSWR(
+    'exam-schedules',
+    () => api.getExamSchedules(),
+  );
+  const today = new Date().toISOString().slice(0, 10);
+  const scheduledExams = examSchedules.filter((exam: any) => exam.exam_date >= today);
+  const filteredAnnouncements = liveAnnouncements;
 
   return (
     <section id="news" className="py-20 bg-emerald-900/30 dark:bg-[#021d15] text-white transition-colors duration-300 relative border-t border-emerald-800/40">
@@ -91,6 +81,9 @@ export const NewsEventsSection: React.FC = () => {
 
             {/* Announcement Items */}
             <div className="space-y-4">
+              {loadingAnnouncements && <p role="status" className="text-sm text-emerald-100">Loading announcements…</p>}
+              {announcementError && <p role="alert" className="text-sm text-red-300">{announcementError}</p>}
+              {!loadingAnnouncements && !announcementError && filteredAnnouncements.length === 0 && <p className="text-sm text-emerald-100">There are no published announcements yet.</p>}
               {filteredAnnouncements.map((item) => (
                 <div 
                   key={item.id}
@@ -109,7 +102,7 @@ export const NewsEventsSection: React.FC = () => {
                       )}
                     </div>
                     <span className="text-[11px] text-slate-400 font-medium">
-                      {item.date_text || item.date}
+                      {item.date_text}
                     </span>
                   </div>
 
@@ -135,36 +128,24 @@ export const NewsEventsSection: React.FC = () => {
             </div>
 
             <div className="space-y-4">
-              {UPCOMING_EVENTS.map((event) => (
-                <div 
+              {calendarLoading && <p role="status" className="text-sm text-slate-500 dark:text-slate-400">Loading exam schedules…</p>}
+              {calendarError && <p role="alert" className="text-sm text-red-300">{calendarError}</p>}
+              {!calendarLoading && !calendarError && scheduledExams.length === 0 && <p className="text-sm text-emerald-100">No upcoming examinations have been scheduled.</p>}
+              {scheduledExams.map((event) => (
+                <div
                   key={event.id}
                   className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-school-gold/50 transition-all duration-200 flex gap-4"
                 >
-                  {/* Date badge */}
                   <div className="flex-shrink-0 w-16 h-16 rounded-xl bg-gradient-to-b from-school-dark to-school-navy text-white flex flex-col items-center justify-center border border-school-gold/30">
-                    <span className="text-[10px] font-bold uppercase text-school-goldLight">DATE</span>
-                    <span className="text-sm font-extrabold text-white text-center leading-tight">
-                      {event.date.split(',')[0].slice(0, 3)}
-                    </span>
+                    <span className="text-[10px] font-bold uppercase text-school-goldLight">{new Date(`${event.exam_date}T00:00:00`).toLocaleDateString('en', { month: 'short' })}</span>
+                    <span className="text-sm font-extrabold text-white text-center leading-tight">{new Date(`${event.exam_date}T00:00:00`).getDate()}</span>
                   </div>
-
-                  {/* Event Details */}
                   <div className="space-y-1.5 flex-1">
-                    <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded">
-                      {event.category}
-                    </span>
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
-                      {event.title}
-                    </h4>
+                    <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded">{event.exam_type} · {event.class_grade}</span>
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">{event.subject}</h4>
                     <div className="flex flex-col gap-1 text-[11px] text-slate-500 dark:text-slate-400 pt-1">
-                      <span className="flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-school-navy dark:text-school-gold" />
-                        <span>{event.time}</span>
-                      </span>
-                      <span className="flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-school-navy dark:text-school-gold" />
-                        <span>{event.venue}</span>
-                      </span>
+                      <span className="flex items-center gap-1.5"><Clock className="w-3.5 h-3.5 text-school-navy dark:text-school-gold" /><span>{event.start_time}–{event.end_time}</span></span>
+                      <span className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5 text-school-navy dark:text-school-gold" /><span>{event.venue}</span></span>
                     </div>
                   </div>
                 </div>

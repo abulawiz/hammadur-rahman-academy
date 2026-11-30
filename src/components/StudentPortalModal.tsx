@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { SCHOOL_INFO, DEMO_STUDENT_RESULT } from '../data/schoolData';
+import { SCHOOL_INFO } from '../data/schoolData';
 import { api, CheckResultResponse } from '../services/api';
 import { 
   X, 
@@ -18,10 +18,10 @@ interface StudentPortalModalProps {
 }
 
 export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({ isOpen, onClose }) => {
-  const [admissionNo, setAdmissionNo] = useState('HRA/2024/048');
-  const [pin, setPin] = useState('8842-1903-7521');
-  const [term, setTerm] = useState('Third Term');
-  const [session, setSession] = useState('2025/2026');
+  const [admissionNo, setAdmissionNo] = useState('');
+  const [pin, setPin] = useState('');
+  const [term, setTerm] = useState('');
+  const [session, setSession] = useState('');
   const [showResult, setShowResult] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -40,18 +40,11 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({ isOpen, 
     setLoading(true);
 
     try {
-      // Connect to live backend SQLite database
       const data = await api.checkResult(admissionNo, pin, term, session);
       setFetchedData(data);
       setShowResult(true);
     } catch (err: any) {
-      console.warn('API fetch note:', err.message);
-      // Fallback to local demo if offline or simulated
-      if (admissionNo.trim().toUpperCase() === 'HRA/2024/048') {
-        setShowResult(true);
-      } else {
-        setError(err.message || 'Invalid Credentials: No student record found in database.');
-      }
+      setError(err.message || 'No result was found for those credentials.');
     } finally {
       setLoading(false);
     }
@@ -61,23 +54,8 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({ isOpen, 
     window.print();
   };
 
-  const studentInfo = fetchedData?.student || {
-    studentName: DEMO_STUDENT_RESULT.studentName,
-    admissionNo: DEMO_STUDENT_RESULT.admissionNo,
-    classGrade: DEMO_STUDENT_RESULT.classGrade,
-    gender: 'Male'
-  };
-
-  const resultInfo = fetchedData?.result || {
-    term: DEMO_STUDENT_RESULT.term,
-    session: DEMO_STUDENT_RESULT.session,
-    attendance: DEMO_STUDENT_RESULT.attendance,
-    position: DEMO_STUDENT_RESULT.position,
-    averageScore: DEMO_STUDENT_RESULT.averageScore,
-    principalRemark: DEMO_STUDENT_RESULT.principalRemark,
-    promotionStatus: 'PROMOTED TO SSS3',
-    grades: DEMO_STUDENT_RESULT.grades
-  };
+  const studentInfo = fetchedData!.student;
+  const resultInfo = fetchedData!.result;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md overflow-y-auto">
@@ -147,12 +125,12 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({ isOpen, 
                   <input
                     type="text"
                     required
-                    placeholder="e.g. HRA/2024/048"
+                    placeholder="Student admission number"
                     value={admissionNo}
                     onChange={(e) => setAdmissionNo(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-school-blue/40 font-mono"
                   />
-                  <p className="text-[10px] text-slate-400 mt-1">Default student in database: HRA/2024/048</p>
+                  <p className="text-[10px] text-slate-400 mt-1">Enter the admission number issued by the school.</p>
                 </div>
 
                 <div>
@@ -162,12 +140,12 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({ isOpen, 
                   <input
                     type="text"
                     required
-                    placeholder="e.g. 8842-1903-7521"
+                    placeholder="12-digit result PIN"
                     value={pin}
                     onChange={(e) => setPin(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-school-blue/40 font-mono"
                   />
-                  <p className="text-[10px] text-slate-400 mt-1">Default PIN in database: 8842-1903-7521</p>
+                  <p className="text-[10px] text-slate-400 mt-1">Use the 12-digit PIN provided by the school.</p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">

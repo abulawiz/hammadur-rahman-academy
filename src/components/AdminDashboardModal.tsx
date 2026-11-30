@@ -38,32 +38,19 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
   onLogoutUser,
   onLoginUser
 }) => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [adminUser, setAdminUser] = useState<any>(null);
-  const [username, setUsername] = useState('admin');
-  const [password, setPassword] = useState('admin123');
+  const [isAuthenticated, setIsAuthenticated] = useState(Boolean(currentUser));
+  const [adminUser, setAdminUser] = useState<any>(currentUser ?? null);
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
+  const [dashboardError, setDashboardError] = useState('');
+  const [dashboardLoading, setDashboardLoading] = useState(false);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (isOpen) {
-      if (currentUser) {
-        setIsAuthenticated(true);
-        setAdminUser(currentUser);
-      } else if (typeof window !== 'undefined') {
-        const saved = localStorage.getItem('hra_admin_user');
-        if (saved) {
-          try {
-            const parsed = JSON.parse(saved);
-            setIsAuthenticated(true);
-            setAdminUser(parsed);
-          } catch {
-            // ignore
-          }
-        }
-      }
-    }
-  }, [isOpen, currentUser]);
+    setIsAuthenticated(Boolean(currentUser));
+    setAdminUser(currentUser ?? null);
+  }, [currentUser]);
 
 
   // Active Tab
@@ -113,12 +100,10 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
 
   const [showAddPayment, setShowAddPayment] = useState(false);
   const [newPayment, setNewPayment] = useState({
-    admissionNo: 'HRA/2024/048',
-    studentName: 'Mustapha Ibrahim Al-Hassan',
-    classLevel: 'SSS 2 (Science)',
+    admissionNo: '',
+    amountPaid: 0,
     term: 'First Term',
     session: '2026/2027',
-    amountPaid: 225000,
     paymentMethod: 'Bank Transfer'
   });
 
@@ -142,244 +127,38 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
       if (onLoginUser) onLoginUser(data.admin);
       loadDashboardData();
     } catch (err: any) {
-      if ((username === 'admin' && password === 'admin123') || (username === 'bursar' && password === 'bursar123')) {
-        const fallback = {
-          username,
-          fullName: username === 'admin' ? 'Dr. Abdur-Rahman A. Al-Hassan' : 'Alhaji Garba Tanko',
-          role: username === 'admin' ? 'Principal & Director of Studies' : 'School Bursar & Chief Accountant'
-        };
-        setIsAuthenticated(true);
-        setAdminUser(fallback);
-        if (onLoginUser) onLoginUser(fallback);
-        loadDashboardData();
-      } else {
-        setLoginError(err.message || 'Invalid administrator login.');
-      }
+      setLoginError(err.message || 'Unable to sign in. Please check your credentials and try again.');
     } finally {
       setLoading(false);
     }
   };
 
   const loadDashboardData = async () => {
+    setDashboardError('');
+    setDashboardLoading(true);
     try {
-      const [statsData, studentsData, appsData, staffData, noticesData, inqsData, feeSchedData, paymentsData] = await Promise.all([
-        api.getAdminStats().catch(() => ({
-          totalApplications: 2,
-          pendingApplications: 1,
-          enrolledStudents: 4,
-          activeStaff: 5,
-          academicClasses: 9,
-          unreadInquiries: 0,
-          publishedAnnouncements: 4,
-          totalFeesCollected: 450000,
-          totalHostels: 4,
-          activeCbtExams: 2,
-          totalCbtAttempts: 1,
-          activeAssignments: 3
-        })),
-        api.getStudents(studentSearch).catch(() => [
-          {
-            id: 1,
-            admission_no: 'HRA/2024/048',
-            pin: '8842-1903-7521',
-            full_name: 'Mustapha Ibrahim Al-Hassan',
-            class_grade: 'Senior Secondary School 2 (Science - Diamond)',
-            gender: 'Male',
-            guardian_name: 'Alhaji Ibrahim M. Al-Hassan',
-            guardian_phone: '0803 892 4110',
-            enrollment_type: 'Boarding Student',
-            status: 'Enrolled'
-          },
-          {
-            id: 2,
-            admission_no: 'HRA/2024/015',
-            pin: '1122-3344-5566',
-            full_name: 'Amina Bello Suleiman',
-            class_grade: 'Senior Secondary School 1 (Arts & Humanities)',
-            gender: 'Female',
-            guardian_name: 'Dr. Suleiman Bello',
-            guardian_phone: '0802 334 5566',
-            enrollment_type: 'Boarding Student',
-            status: 'Enrolled'
-          },
-          {
-            id: 3,
-            admission_no: 'HRA/2025/102',
-            pin: '9988-7766-5544',
-            full_name: 'Farouq Usman Danladi',
-            class_grade: 'Junior Secondary School 1 (Gold)',
-            gender: 'Male',
-            guardian_name: 'Mallam Usman Danladi',
-            guardian_phone: '0815 674 2200',
-            enrollment_type: 'Day Scholar',
-            status: 'Enrolled'
-          },
-          {
-            id: 4,
-            admission_no: 'HRA/2025/119',
-            pin: '4433-2211-7788',
-            full_name: 'Fatima Zahra Garba',
-            class_grade: 'Senior Secondary School 1: Pure Sciences (SSS1)',
-            gender: 'Female',
-            guardian_name: 'Alhaji Garba Tanko',
-            guardian_phone: '0807 112 3344',
-            enrollment_type: 'Boarding Student',
-            status: 'Enrolled'
-          }
-        ]),
-        api.getApplications().catch(() => [
-          {
-            id: 1,
-            ref_number: 'HRA-ADM-2026-8819',
-            first_name: 'Zainab',
-            last_name: 'Gambo',
-            gender: 'Female',
-            dob: '2014-05-12',
-            class_applied: 'Junior Secondary School 1 (JSS1)',
-            enrollment_type: 'Boarding Student',
-            parent_name: 'Alhaji Gambo Umar',
-            parent_phone: '0803 456 7890',
-            parent_email: 'gambo.umar@gmail.com',
-            status: 'Interview Scheduled',
-            created_at: '2026-10-24'
-          },
-          {
-            id: 2,
-            ref_number: 'HRA-ADM-2026-4402',
-            first_name: 'Abubakar',
-            last_name: 'Aliyu',
-            gender: 'Male',
-            dob: '2012-08-20',
-            class_applied: 'Senior Secondary School 1: Pure Sciences (SSS1)',
-            enrollment_type: 'Day Scholar',
-            parent_name: 'Hon. Aliyu Tanko',
-            parent_phone: '0812 998 1234',
-            parent_email: 'tanko.aliyu@yahoo.com',
-            status: 'Pending Review',
-            created_at: '2026-10-25'
-          }
-        ]),
-        api.getStaff().catch(() => [
-          {
-            id: 1,
-            staff_id: 'HRA/ST/001',
-            full_name: 'Dr. Abdur-Rahman A. Al-Hassan',
-            role: 'Principal & Director of Studies',
-            department: 'Executive',
-            qualification: 'B.Ed, M.Sc, Ph.D, TRCN',
-            phone: '0803 892 4110',
-            email: 'principal@hammadurrahman.sch.ng',
-            status: 'Active'
-          },
-          {
-            id: 2,
-            staff_id: 'HRA/ST/002',
-            full_name: 'Mrs. Halima Gambo Umar',
-            role: 'Vice Principal (Academic Affairs)',
-            department: 'Science & Technology',
-            qualification: 'B.Sc Chemistry, PGDE, M.Ed',
-            phone: '0815 674 2200',
-            email: 'vp.academics@hammadurrahman.sch.ng',
-            status: 'Active'
-          },
-          {
-            id: 3,
-            staff_id: 'HRA/ST/003',
-            full_name: 'Mallam Suleiman Danladi',
-            role: 'Vice Principal (Administration & Boarding)',
-            department: 'Humanities',
-            qualification: 'B.A. (Ed) English, MPA',
-            phone: '0803 112 9988',
-            email: 'vp.admin@hammadurrahman.sch.ng',
-            status: 'Active'
-          },
-          {
-            id: 4,
-            staff_id: 'HRA/ST/004',
-            full_name: 'Ustadh Mukhtar Al-Misri',
-            role: 'Head of Tahfeez & Islamic Studies',
-            department: 'Islamic Heritage',
-            qualification: 'B.A. Shariah & Arabic (Al-Azhar), Ijazah Hafiz',
-            phone: '0802 554 1122',
-            email: 'tahfeez@hammadurrahman.sch.ng',
-            status: 'Active'
-          },
-          {
-            id: 5,
-            staff_id: 'HRA/ST/005',
-            full_name: 'Engr. David O. Emmanuel',
-            role: 'Head of STEM & Computer CBT Lab',
-            department: 'Sciences & ICT',
-            qualification: 'B.Eng Computer Engr, Cisco CCNA, TRCN',
-            phone: '0809 332 7788',
-            email: 'ict@hammadurrahman.sch.ng',
-            status: 'Active'
-          }
-        ]),
-        api.getAnnouncements().catch(() => []),
-        api.getInquiries().catch(() => []),
-        api.getFeeSchedules().catch(() => [
-          {
-            id: 1,
-            class_level: 'Junior Secondary (JSS 1 - 3)',
-            category: 'Day Scholar',
-            term: 'First Term',
-            session: '2026/2027',
-            tuition: 65000,
-            boarding_fee: 0,
-            ict_lab_fee: 15000,
-            development_levy: 10000,
-            total_amount: 90000
-          },
-          {
-            id: 2,
-            class_level: 'Junior Secondary (JSS 1 - 3)',
-            category: 'Boarding Student',
-            term: 'First Term',
-            session: '2026/2027',
-            tuition: 65000,
-            boarding_fee: 110000,
-            ict_lab_fee: 15000,
-            development_levy: 10000,
-            total_amount: 200000
-          },
-          {
-            id: 3,
-            class_level: 'Senior Secondary (SSS 1 - 3)',
-            category: 'Day Scholar',
-            term: 'First Term',
-            session: '2026/2027',
-            tuition: 75000,
-            boarding_fee: 0,
-            ict_lab_fee: 20000,
-            development_levy: 10000,
-            total_amount: 105000
-          },
-          {
-            id: 4,
-            class_level: 'Senior Secondary (SSS 1 - 3)',
-            category: 'Boarding Student',
-            term: 'First Term',
-            session: '2026/2027',
-            tuition: 75000,
-            boarding_fee: 120000,
-            ict_lab_fee: 20000,
-            development_levy: 10000,
-            total_amount: 225000
-          }
-        ]),
-        api.getFeePayments().catch(() => ({ payments: [] }))
+      const [studentsData, appsData, staffData, noticesData, inqsData, schedulesData, paymentsData, classesData] = await Promise.all([
+        api.getStudents(studentSearch),
+        api.getApplications(),
+        api.getStaff(),
+        api.getAnnouncements(),
+        api.getInquiries(),
+        api.getFeeSchedules(),
+        api.getFeePayments(),
+        api.getClasses(),
       ]);
-      setStats(statsData);
-      setStudents(studentsData || []);
-      setApplications(appsData || []);
-      setStaffList(staffData || []);
-      setAnnouncements(noticesData || []);
-      setInquiries(inqsData || []);
-      setFeeSchedules(feeSchedData || []);
-      setFeePayments(paymentsData.payments || []);
-    } catch (err) {
-      console.error('Failed to load dashboard data:', err);
+      setStudents(studentsData);
+      setApplications(appsData);
+      setStaffList(staffData);
+      setAnnouncements(noticesData);
+      setInquiries(inqsData);
+      setFeeSchedules(schedulesData);
+      setFeePayments(paymentsData);
+      setStats({ totalApplications: appsData.length, pendingApplications: appsData.filter((item: any) => item.status === 'Pending Review').length, enrolledStudents: studentsData.filter((item: any) => item.status === 'Enrolled').length, activeStaff: staffData.filter((item: any) => item.status === 'Active').length, academicClasses: classesData.length, unreadInquiries: inqsData.filter((item: any) => item.status === 'Unread').length, publishedAnnouncements: noticesData.length, totalFeesCollected: paymentsData.filter((item: any) => item.status === 'Verified').reduce((sum: number, item: any) => sum + Number(item.amount_paid), 0), totalHostels: 0, activeCbtExams: 0, totalCbtAttempts: 0, activeAssignments: 0 });
+    } catch (err: any) {
+      setDashboardError(err.message || 'Dashboard data could not be loaded.');
+    } finally {
+      setDashboardLoading(false);
     }
   };
 
@@ -388,7 +167,8 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
   const handleEnrollStudent = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await api.enrollStudent(newStudent);
+      const credentials = await api.enrollStudent(newStudent);
+      window.alert(`Student enrolled. Admission number: ${credentials.admissionNo}\nResult PIN: ${credentials.pin}\nSave this PIN securely; it will not be shown again.`);
       setShowAddStudent(false);
       setNewStudent({
         fullName: '',
@@ -408,7 +188,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
   const handleRegeneratePin = async (id: number) => {
     try {
       const res = await api.regenerateStudentPin(id);
-      alert(`Success: New scratch card PIN issued: ${res.newPin}`);
+      alert(`New 12-digit result PIN: ${res.pin}\nSave it securely; it will not be shown again.`);
       loadDashboardData();
     } catch (err: any) {
       alert(err.message);
@@ -495,10 +275,10 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
   const handleRecordPayment = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await api.recordFeePayment(newPayment);
+      const receipt = await api.recordFeePayment(newPayment);
       setShowAddPayment(false);
-      loadDashboardData();
-      alert('Fee payment recorded and official receipt generated!');
+      void loadDashboardData();
+      alert(`Payment recorded. Receipt number: ${receipt.receipt_no}`);
     } catch (err: any) {
       alert(err.message);
     }
@@ -508,9 +288,6 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
     setIsAuthenticated(false);
     setAdminUser(null);
     if (onLogoutUser) onLogoutUser();
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('hra_admin_user');
-    }
   };
 
 
@@ -530,7 +307,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                   HRA School Administrative Portal
                 </h3>
                 <span className="text-[10px] bg-emerald-500/20 text-emerald-300 font-extrabold px-2 py-0.5 rounded border border-emerald-500/30">
-                  SQLite Live Backend
+                  Supabase Live Backend
                 </span>
               </div>
               <p className="text-[11px] text-school-goldLight">
@@ -586,16 +363,16 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
               <form onSubmit={handleLogin} className="space-y-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                    Username
+                    Institutional email
                   </label>
                   <input
-                    type="text"
+                    type="email"
+                    autoComplete="username"
                     required
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-school-blue/40"
                   />
-                  <p className="text-[10px] text-slate-400 mt-1">Default demo: <strong>admin</strong> or <strong>bursar</strong></p>
                 </div>
 
                 <div>
@@ -624,7 +401,8 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
           ) : (
             /* Complete Dashboard View */
             <div className="space-y-6">
-              
+                  {dashboardLoading && <p role="status" className="text-sm text-slate-500">Refreshing live records…</p>}
+                  {dashboardError && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">{dashboardError}</p>}
               {/* Top Admin Info & Navigation Tabs */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
                 <div>
@@ -733,7 +511,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                         {stats?.enrolledStudents || 0}
                       </div>
                       <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                        Active in SQLite Database
+                        Live records from Supabase
                       </div>
                     </div>
 
@@ -853,7 +631,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                   {showAddStudent && (
                     <form onSubmit={handleEnrollStudent} className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-3">
                       <h6 className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
-                        Enroll New Student into SQLite Database
+                        Enroll New Student in Supabase
                       </h6>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <input
@@ -1052,10 +830,10 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                 onChange={(e) => handleUpdateAppStatus(app.id, e.target.value)}
                                 className="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-[11px]"
                               >
-                                <option>Pending Review</option>
-                                <option>Interview Scheduled</option>
-                                <option>Approved</option>
-                                <option>Declined</option>
+<option>Pending Review</option>
+                          <option>Under Review</option>
+                          <option>Accepted</option>
+                          <option>Rejected</option>
                               </select>
                             </td>
                           </tr>
@@ -1217,12 +995,12 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                       {feeSchedules.map((fee) => (
                         <div key={fee.id} className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-                          <p className="text-xs font-bold text-slate-900 dark:text-white">{fee.class_level}</p>
-                          <span className="text-[10px] font-semibold text-school-blue dark:text-school-gold">{fee.category}</span>
+                          <p className="text-xs font-bold text-slate-900 dark:text-white">                          {fee.class_level}</p>
+                          <span className="text-[10px] font-semibold text-school-blue dark:text-school-gold">{fee.category} · {fee.term} · {fee.session}</span>
                           <div className="mt-2 pt-2 border-t border-slate-200 dark:border-slate-700 text-xs">
-                            <p className="text-slate-500">Tuition: ₦{fee.tuition.toLocaleString()}</p>
-                            {fee.boarding_fee > 0 && <p className="text-slate-500">Boarding: ₦{fee.boarding_fee.toLocaleString()}</p>}
-                            <p className="font-bold text-emerald-700 dark:text-emerald-400 mt-1">Total: ₦{fee.total_amount.toLocaleString()}</p>
+                            <p className="text-slate-500">Tuition: ₦{Number(fee.tuition).toLocaleString()}</p>
+                            {Number(fee.boarding_fee) > 0 && <p className="text-slate-500">Boarding: ₦{Number(fee.boarding_fee).toLocaleString()}</p>}
+                            <p className="font-bold text-emerald-700 dark:text-emerald-400 mt-1">Total: ₦{Number(fee.total_amount).toLocaleString()}</p>
                           </div>
                         </div>
                       ))}
@@ -1239,24 +1017,18 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                         <input
                           type="text"
                           required
-                          placeholder="Admission No (e.g. HRA/2024/048)"
+                          placeholder="Student admission number"
+                          aria-label="Student admission number"
                           value={newPayment.admissionNo}
                           onChange={(e) => setNewPayment({ ...newPayment, admissionNo: e.target.value })}
-                          className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"
-                        />
-                        <input
-                          type="text"
-                          required
-                          placeholder="Student Full Name"
-                          value={newPayment.studentName}
-                          onChange={(e) => setNewPayment({ ...newPayment, studentName: e.target.value })}
                           className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"
                         />
                         <input
                           type="number"
                           required
                           placeholder="Amount Paid (₦)"
-                          value={newPayment.amountPaid}
+                          min={1}
+                          value={newPayment.amountPaid || ''}
                           onChange={(e) => setNewPayment({ ...newPayment, amountPaid: Number(e.target.value) })}
                           className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"
                         />
@@ -1491,16 +1263,16 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                           </div>
                           <div className="flex items-center gap-2">
                             <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                              inq.status === 'Replied' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                              inq.status === 'Resolved' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
                             }`}>
                               {inq.status}
                             </span>
-                            {inq.status !== 'Replied' && (
+                            {inq.status !== 'Resolved' && (
                               <button
-                                onClick={() => handleUpdateInquiryStatus(inq.id, 'Replied')}
+                                onClick={() => handleUpdateInquiryStatus(inq.id, 'Resolved')}
                                 className="text-[11px] font-bold text-school-blue dark:text-school-gold hover:underline"
                               >
-                                Mark Replied
+                                Mark Resolved
                               </button>
                             )}
                           </div>
