@@ -1,150 +1,286 @@
-import React, { useState, type FormEvent } from 'react';
+import React, { useState } from 'react';
 import { SCHOOL_INFO } from '../data/schoolData';
-import { Clock3, Mail, MapPin, Phone, Send } from 'lucide-react';
-
-const contactMethods = [
-  {
-    label: 'Admissions',
-    value: SCHOOL_INFO.email,
-    href: `mailto:${SCHOOL_INFO.email}`,
-    icon: Mail,
-  },
-  {
-    label: 'School office',
-    value: SCHOOL_INFO.phone,
-    href: `tel:${SCHOOL_INFO.phone.replace(/[^+\d]/g, '')}`,
-    icon: Phone,
-  },
-];
+import { api } from '../services/api';
+import { 
+  MapPin, 
+  Phone, 
+  Mail, 
+  Clock, 
+  Send, 
+  CheckCircle, 
+  MessageSquare, 
+  HelpCircle,
+  Building
+} from 'lucide-react';
 
 export const ContactSection: React.FC = () => {
-  const [submission, setSubmission] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
-  const [errorMessage, setErrorMessage] = useState('');
+  const [formData, setFormData] = useState({
+    fullName: '',
+    email: '',
+    phone: '',
+    inquiryType: 'Admissions Inquiry',
+    message: ''
+  });
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (submission === 'sending') return;
+  const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
-    const form = event.currentTarget;
-    const values = Object.fromEntries(new FormData(form).entries());
-    setSubmission('sending');
-    setErrorMessage('');
-
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setSubmitting(true);
     try {
-      const response = await fetch('/api/inquiries', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(values),
-      });
-      const result = await response.json().catch(() => null);
-
-      if (!response.ok) {
-        throw new Error(result?.error || 'We could not send your message. Please try again.');
-      }
-
-      form.reset();
-      setSubmission('sent');
-    } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'We could not send your message. Please try again.');
-      setSubmission('error');
+      await api.submitInquiry(formData);
+      setSubmitted(true);
+    } catch (err: any) {
+      setError(err.message || 'Your inquiry could not be sent. Please try again.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
-    <section id="contact" className="border-t border-emerald-700/40 bg-[#034d28] py-20 text-white">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-          <div>
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-school-gold">Get in touch</p>
-            <h2 className="font-heading text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl">We’re here to help.</h2>
-            <p className="mt-4 max-w-lg text-sm leading-7 text-emerald-100/85 sm:text-base">
-              Contact the school office for admissions, campus visits, term dates or general questions. For student records and account matters, please speak with the school directly.
-            </p>
+    <section id="contact" className="py-20 bg-emerald-950/90 dark:bg-[#021d15] text-white transition-colors duration-300 relative border-t border-emerald-800/40">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        {/* Section Header */}
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 text-school-gold text-xs font-bold uppercase tracking-wider mb-3 border border-school-gold/30">
+            <MessageSquare className="w-4 h-4 text-school-gold" />
+            <span>Connect with our Admissions Office</span>
           </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            {contactMethods.map(({ label, value, href, icon: Icon }) => (
-              <a
-                key={label}
-                href={href}
-                className="group flex min-h-32 items-start gap-4 rounded-xl border border-emerald-700/60 bg-[#023a1e] p-5 transition-colors hover:border-school-gold/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-school-gold"
-              >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-950 text-school-gold">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-xs font-semibold uppercase tracking-wide text-emerald-200/75">{label}</span>
-                  <span className="mt-2 block break-words text-sm font-semibold text-white group-hover:text-school-gold">{value}</span>
-                </span>
-              </a>
-            ))}
-
-            <form className="rounded-xl border border-emerald-700/60 bg-[#023a1e] p-5 sm:col-span-2 sm:p-6" onSubmit={handleSubmit}>
-              <h3 className="text-lg font-semibold text-white">Send the school a message</h3>
-              <p className="mt-1 text-sm leading-6 text-emerald-100/75">Your message is saved for the school office to follow up.</p>
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-emerald-50" htmlFor="inquiry-name">Your name</label>
-                  <input className="min-h-11 w-full rounded-lg border border-emerald-700 bg-emerald-950/70 px-3 text-sm text-white placeholder:text-emerald-200/50 focus:border-school-gold focus:outline-none focus:ring-2 focus:ring-school-gold/40" id="inquiry-name" name="fullName" autoComplete="name" maxLength={120} required />
-                </div>
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-emerald-50" htmlFor="inquiry-email">Email address</label>
-                  <input className="min-h-11 w-full rounded-lg border border-emerald-700 bg-emerald-950/70 px-3 text-sm text-white placeholder:text-emerald-200/50 focus:border-school-gold focus:outline-none focus:ring-2 focus:ring-school-gold/40" id="inquiry-email" name="email" type="email" autoComplete="email" maxLength={254} required />
-                </div>
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-emerald-50" htmlFor="inquiry-phone">Phone (optional)</label>
-                  <input className="min-h-11 w-full rounded-lg border border-emerald-700 bg-emerald-950/70 px-3 text-sm text-white placeholder:text-emerald-200/50 focus:border-school-gold focus:outline-none focus:ring-2 focus:ring-school-gold/40" id="inquiry-phone" name="phone" type="tel" autoComplete="tel" maxLength={40} />
-                </div>
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-emerald-50" htmlFor="inquiry-type">What is this about?</label>
-                  <select className="min-h-11 w-full rounded-lg border border-emerald-700 bg-emerald-950/70 px-3 text-sm text-white focus:border-school-gold focus:outline-none focus:ring-2 focus:ring-school-gold/40" id="inquiry-type" name="inquiryType" defaultValue="General Inquiry">
-                    <option>General Inquiry</option>
-                    <option>Admissions</option>
-                    <option>Campus Visit</option>
-                    <option>School Fees</option>
-                  </select>
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="mb-1.5 block text-sm font-medium text-emerald-50" htmlFor="inquiry-message">Message</label>
-                  <textarea className="min-h-28 w-full resize-y rounded-lg border border-emerald-700 bg-emerald-950/70 px-3 py-2.5 text-sm text-white placeholder:text-emerald-200/50 focus:border-school-gold focus:outline-none focus:ring-2 focus:ring-school-gold/40" id="inquiry-message" name="message" maxLength={3000} required />
-                  <p className="mt-2 text-xs leading-5 text-amber-100/80">Please don&apos;t include passwords, student records, or payment card details.</p>
-                </div>
-              </div>
-              <div aria-live="polite" className="mt-4 text-sm" role="status">
-                {submission === 'sent' && <p className="text-emerald-200">Your message has been saved. The school office will follow up.</p>}
-                {submission === 'error' && <p className="text-rose-200">{errorMessage}</p>}
-              </div>
-              <button className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-school-gold px-5 py-2.5 text-sm font-semibold text-emerald-950 transition-colors hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-70" disabled={submission === 'sending'} type="submit">
-                <Send aria-hidden="true" className="h-4 w-4" />
-                {submission === 'sending' ? 'Sending…' : 'Send message'}
-              </button>
-            </form>
-
-            <div className="flex min-h-32 items-start gap-4 rounded-xl border border-emerald-700/60 bg-[#023a1e] p-5 sm:col-span-2">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-950 text-school-gold">
-                <MapPin className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-emerald-200/75">Visit the campus</h3>
-                <p className="mt-2 text-sm leading-6 text-white">{SCHOOL_INFO.location}</p>
-                <p className="mt-1 text-xs text-emerald-200/75">{SCHOOL_INFO.poBox}</p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-4 rounded-xl border border-emerald-700/60 bg-[#023a1e] p-5 sm:col-span-2">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-950 text-school-gold">
-                <Clock3 className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-emerald-200/75">Office hours</h3>
-                <p className="mt-2 text-sm text-white">{SCHOOL_INFO.hours}</p>
-              </div>
-            </div>
-          </div>
+          <h2 className="text-3xl sm:text-4xl font-extrabold font-heading text-white tracking-tight">
+            Visit Our Lafia Campus or Send an Inquiry
+          </h2>
+          <p className="mt-4 text-emerald-100/90 text-sm sm:text-base leading-relaxed">
+            Our admissions counselors and administrative officers are available Monday through Saturday to guide you through enrollment, fees, and campus tours.
+          </p>
         </div>
-        <p className="mt-10 border-t border-emerald-700/50 pt-5 text-xs leading-5 text-emerald-200/70">
-          Contact messages are saved in the school database for office follow-up. Do not submit student records or payment details through this form.
-        </p>
+
+        {/* 2-Column Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+          
+          {/* Left: Contact Details & Campus Info (5 cols) */}
+          <div className="lg:col-span-5 space-y-6">
+            
+            <div className="p-6 rounded-3xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-5">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <Building className="w-5 h-5 text-school-navy dark:text-school-gold" />
+                <span>School Headquarters & Campus</span>
+              </h3>
+
+              <div className="space-y-4">
+                <div className="flex items-start gap-3.5">
+                  <div className="w-9 h-9 rounded-xl bg-school-navy/10 dark:bg-white/10 text-school-navy dark:text-school-gold flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <MapPin className="w-4 h-4 text-school-navy dark:text-school-gold" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase">Campus Location</h4>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
+                      {SCHOOL_INFO.location}
+                    </p>
+                    <p className="text-[11px] text-amber-700 dark:text-amber-400 font-medium mt-1">
+                      {SCHOOL_INFO.poBox}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3.5">
+                  <div className="w-9 h-9 rounded-xl bg-school-navy/10 dark:bg-white/10 text-school-navy dark:text-school-gold flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <Phone className="w-4 h-4 text-school-navy dark:text-school-gold" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase">Helpline & WhatsApp</h4>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                      <a href={`tel:${SCHOOL_INFO.phone}`} className="hover:text-school-blue dark:hover:text-school-gold font-semibold">
+                        {SCHOOL_INFO.phone}
+                      </a>
+                    </p>
+                    <p className="text-xs text-slate-600 dark:text-slate-300">
+                      <a href={`tel:${SCHOOL_INFO.secondaryPhone}`} className="hover:text-school-blue dark:hover:text-school-gold">
+                        {SCHOOL_INFO.secondaryPhone}
+                      </a>
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3.5">
+                  <div className="w-9 h-9 rounded-xl bg-school-navy/10 dark:bg-white/10 text-school-navy dark:text-school-gold flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <Mail className="w-4 h-4 text-school-navy dark:text-school-gold" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase">Official Email Addresses</h4>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                      Admissions: <a href={`mailto:${SCHOOL_INFO.email}`} className="text-school-blue dark:text-sky-400 font-semibold">{SCHOOL_INFO.email}</a>
+                    </p>
+                    <p className="text-xs text-slate-600 dark:text-slate-300">
+                      Inquiries: <a href={`mailto:${SCHOOL_INFO.infoEmail}`} className="text-school-blue dark:text-sky-400">{SCHOOL_INFO.infoEmail}</a>
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3.5">
+                  <div className="w-9 h-9 rounded-xl bg-school-navy/10 dark:bg-white/10 text-school-navy dark:text-school-gold flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <Clock className="w-4 h-4 text-school-navy dark:text-school-gold" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase">Administrative Office Hours</h4>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                      {SCHOOL_INFO.hours}
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      Saturday (Admissions desk): 9:00 AM – 1:00 PM
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Directions note card */}
+            <div className="p-5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60">
+              <h4 className="text-xs font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1.5 uppercase">
+                <HelpCircle className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                <span>Directions in Lafia</span>
+              </h4>
+              <p className="text-xs text-amber-800 dark:text-amber-200 mt-1 leading-relaxed">
+                Located conveniently within Lafia metropolis, 5 minutes drive from the Shendam Road Junction and accessible via tricycle or campus shuttles.
+              </p>
+            </div>
+
+          </div>
+
+          {/* Right: Interactive Contact Form (7 cols) */}
+          <div className="lg:col-span-7 bg-white dark:bg-slate-900 p-6 sm:p-10 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl">
+            
+            {submitted ? (
+              <div className="py-12 text-center space-y-4 animate-in zoom-in-95 duration-300">
+                <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center mx-auto">
+                  <CheckCircle className="w-8 h-8" />
+                </div>
+                <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white font-heading">
+                  Thank You, {formData.fullName}!
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-300 max-w-md mx-auto leading-relaxed">
+                  Your inquiry regarding <strong>{formData.inquiryType}</strong> has been received by the Admissions Secretariat of Hammadur Rahman Academy Lafia. A representative will contact you via email or phone shortly.
+                </p>
+                <button
+                  onClick={() => {
+                    setSubmitted(false);
+                    setFormData({ fullName: '', email: '', phone: '', inquiryType: 'Admissions Inquiry', message: '' });
+                  }}
+                  className="px-6 py-2.5 rounded-xl bg-school-dark dark:bg-school-gold text-white dark:text-school-dark text-xs font-bold hover:bg-school-navy transition-colors"
+                >
+                  Send Another Inquiry
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-4" aria-busy={submitting}>
+                {error && <p role="alert" className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">{error}</p>}
+                <div>
+                  <h3 className="text-xl font-bold text-slate-900 dark:text-white font-heading">
+                    Send Us an Official Message
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    Fill out the form below and our administrative office will respond promptly.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      Parent / Guardian Full Name *
+                    </label>
+                    <input 
+                      type="text"
+                      required
+                      placeholder="e.g. Alhaji Mohammed Bello"
+                      value={formData.fullName}
+                      onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-school-blue/40"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      Active Email Address *
+                    </label>
+                    <input 
+                      type="email"
+                      required
+                      placeholder="e.g. parent@gmail.com"
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-school-blue/40"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      Phone Number (Call / WhatsApp) *
+                    </label>
+                    <input 
+                      type="tel"
+                      required
+                      placeholder="e.g. 0803 123 4567"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-school-blue/40"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      Subject / Inquiry Category
+                    </label>
+                    <select
+                      value={formData.inquiryType}
+                      onChange={(e) => setFormData({ ...formData, inquiryType: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-school-blue/40"
+                    >
+                      <option>Admissions Inquiry (JSS1 / SSS1)</option>
+                      <option>Transfer Student Admission</option>
+                      <option>Boarding Facilities & Fees</option>
+                      <option>Tahfeez Program Details</option>
+                      <option>General Administration</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    Your Message / Question *
+                  </label>
+                  <textarea 
+                    rows={4}
+                    required
+                    placeholder="Please specify child's age, current class, and any specific questions you have..."
+                    value={formData.message}
+                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-school-blue/40"
+                  />
+                </div>
+
+                <div className="pt-2">
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="w-full py-3.5 rounded-xl bg-school-dark hover:bg-school-navy dark:bg-school-gold dark:hover:bg-amber-400 text-white dark:text-school-dark font-bold text-sm flex items-center justify-center gap-2 shadow-md transition-all duration-300"
+                  >
+                    <Send className="w-4 h-4 text-school-gold dark:text-school-dark" />
+                    <span>{submitting ? 'Sending inquiry…' : 'Submit Inquiry to Admissions Office'}</span>
+                  </button>
+                </div>
+
+              </form>
+            )}
+
+          </div>
+
+        </div>
+
       </div>
     </section>
   );

@@ -4,7 +4,7 @@
 [![Vite](https://img.shields.io/badge/Vite-8.3-646CFF?logo=vite&logoColor=white)](https://vitejs.dev)
 [![React](https://img.shields.io/badge/React-19.3-61DAFB?logo=react&logoColor=black)](https://react.dev)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com)
-[![SQLite](https://img.shields.io/badge/SQLite-WAL_Mode-003B57?logo=sqlite&logoColor=white)](https://sqlite.org)
+[![Supabase](https://img.shields.io/badge/Supabase-Database-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 
 Official full-stack web portal and academic management suite for **Hammadur Rahman Academy Secondary School**, situated in Lafia, Nasarawa State, Nigeria.
@@ -18,7 +18,7 @@ Official full-stack web portal and academic management suite for **Hammadur Rahm
 
 ### 🎓 Academic & Student Experience
 - **Interactive Academic Curricula:** Junior Secondary (JSS1–3 with Basic Science, Introductory Technology & Tahfeez) and Senior Secondary (Science, Arts & Humanities, Commercial).
-- **Student Terminal Results Scratch Card Portal:** Live result checker verifying Student Admission Number (`HRA/2024/048`) and Scratch Card PIN (`8842-1903-7521`), rendering full printable terminal report cards with term positions, grades, GPA, and principal remarks.
+- **Student Terminal Results Portal:** PIN-protected result lookup backed by a database function, returning published term grades and remarks without exposing stored PIN hashes.
 - **120-Seat Solar CBT Lab Engine:** Interactive WAEC, NECO, and JAMB UTME simulated testing engine with instant automated scoring, answer concealment, and question-by-question syllabus review.
 - **E-Learning & Coursework Assignments:** Homework tracker with assignment submission, scoring, and faculty feedback.
 - **Attendance Tracking:** Daily roll-call records (`Present`, `Absent`, `Late`, `Excused`) with student attendance rates.
@@ -66,21 +66,12 @@ cd hammadur-rahman-academy
 npm install
 ```
 
-### Running the Full-Stack Application
+### Running the Application
 
-Run both the Vite frontend (`http://127.0.0.1:5173`) and Express + SQLite backend (`http://127.0.0.1:5000`) concurrently:
+The app connects directly to Supabase using the project's publishable key and row-level security policies. Configure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the environment, then start the Vite frontend:
 
 ```bash
-npm run dev:all
-```
-
-Or run them individually:
-```bash
-# Frontend only
 npm run dev
-
-# Backend API server only
-npm run server
 ```
 
 ### Production Build
@@ -91,18 +82,9 @@ npm run build
 
 ---
 
-## 🔑 Demo Testing Credentials
+## Staff Access
 
-### 1. Student Scratch Card Portal
-- **URL:** Click **"Student Portal"** on the top Navbar or Sidebar.
-- **Admission Number:** `HRA/2024/048`
-- **Scratch Card PIN:** `8842-1903-7521`
-- *Candidate: Mustapha Ibrahim Al-Hassan (SSS 2 Science Diamond, 89.2% Average, 2nd position in class).*
-
-### 2. Administrative Management Portal
-- **URL:** Click **"Admin Portal"** on the Navbar or Sidebar.
-- **Principal / Administrator:** `admin` / `admin123`
-- **Bursar / Accounts Officer:** `bursar` / `bursar123`
+Staff sign in with their provisioned Supabase Auth account. The app does not create demo accounts or expose default staff credentials. Student result lookup validates admission number and PIN through a database function and never exposes PIN hashes to the browser.
 
 ---
 

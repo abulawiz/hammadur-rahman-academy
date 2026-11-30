@@ -45,34 +45,3 @@ export interface StaffMember {
   image: string;
 }
 
-export interface EventItem {
-  id: string;
-  title: string;
-  date: string;
-  time: string;
-  venue: string;
-  category: string;
-  description: string;
-}
-
-export interface SubjectGrade {
-  subject: string;
-  caScore: number;
-  examScore: number;
-  total: number;
-  grade: string;
-  remark: string;
-}
-
-export interface StudentResultDemo {
-  studentName: string;
-  admissionNo: string;
-  classGrade: string;
-  term: string;
-  session: string;
-  attendance: string;
-  position: string;
-  averageScore: number;
-  principalRemark: string;
-  grades: SubjectGrade[];
-}
