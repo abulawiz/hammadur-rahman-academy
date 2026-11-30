@@ -82,7 +82,7 @@ export const NewsEventsSection: React.FC = () => {
             {/* Announcement Items */}
             <div className="space-y-4">
               {loadingAnnouncements && <p role="status" className="text-sm text-emerald-100">Loading announcements…</p>}
-              {announcementError && <p role="alert" className="text-sm text-red-300">{announcementError}</p>}
+              {announcementError && <p role="alert" className="text-sm text-red-300">Announcements are unavailable right now.</p>}
               {!loadingAnnouncements && !announcementError && filteredAnnouncements.length === 0 && <p className="text-sm text-emerald-100">There are no published announcements yet.</p>}
               {filteredAnnouncements.map((item) => (
                 <div 
@@ -129,7 +129,7 @@ export const NewsEventsSection: React.FC = () => {
 
             <div className="space-y-4">
               {calendarLoading && <p role="status" className="text-sm text-slate-500 dark:text-slate-400">Loading exam schedules…</p>}
-              {calendarError && <p role="alert" className="text-sm text-red-300">{calendarError}</p>}
+              {calendarError && <p role="alert" className="text-sm text-red-300">The exam calendar is unavailable right now.</p>}
               {!calendarLoading && !calendarError && scheduledExams.length === 0 && <p className="text-sm text-emerald-100">No upcoming examinations have been scheduled.</p>}
               {scheduledExams.map((event) => (
                 <div

@@ -28,15 +28,25 @@ export function App() {
 
   useEffect(() => {
     let active = true;
-    api.getAdminSession().then(user => {
-      if (active) setAdminUser(user);
-    }).catch(() => {
-      if (active) setAdminUser(null);
-    });
+
+    const restoreStaffSession = () => {
+      void api.getAdminSession()
+        .then(user => {
+          if (active) setAdminUser(user);
+        })
+        .catch(() => {
+          if (active) setAdminUser(null);
+        });
+    };
+
+    restoreStaffSession();
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session) setAdminUser(null);
-      else api.getAdminSession().then(user => setAdminUser(user)).catch(() => setAdminUser(null));
+      if (!session) {
+        setAdminUser(null);
+        return;
+      }
+      window.setTimeout(restoreStaffSession, 0);
     });
 
     return () => {

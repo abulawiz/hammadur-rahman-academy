@@ -1,7 +1,5 @@
 import { supabase } from './supabase';
 
-const API_BASE = '/api';
-
 function throwIfError(error: { message: string } | null) {
   if (error) throw new Error(error.message);
 }
@@ -38,6 +36,19 @@ export interface CheckResultResponse {
       remark: string;
     }>;
   };
+}
+
+async function findStudentIdByAdmissionNo(admissionNo: string) {
+  const normalizedAdmissionNo = admissionNo.trim().toUpperCase();
+  validateText(normalizedAdmissionNo, 'Admission number', 4, 40);
+  const { data: student, error } = await supabase
+    .from('students')
+    .select('id')
+    .eq('admission_no', normalizedAdmissionNo)
+    .single();
+  throwIfError(error);
+  if (!student) throw new Error('No student was found for that admission number.');
+  return student.id;
 }
 
 export const api = {
@@ -384,7 +395,14 @@ export const api = {
     if (password.length < 8) throw new Error('Password must be at least 8 characters.');
 
     const { data: authData, error: authError } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
-    if (authError) throw new Error('Unable to sign in with those credentials.');
+    if (authError) {
+      if (authError.code === 'email_not_confirmed') throw new Error('Confirm your staff email before signing in.');
+      if (authError.status === 429) throw new Error('Too many sign-in attempts. Please wait before trying again.');
+      if (authError.code === 'invalid_credentials' || authError.status === 400) {
+        throw new Error('Invalid email or password.');
+      }
+      throw new Error('Staff sign-in could not be completed. Please try again later.');
+    }
     if (!authData.user) throw new Error('Authentication could not be completed.');
 
     const { data: profile, error: profileError } = await supabase
@@ -412,19 +430,30 @@ export const api = {
   },
 
   async getAdminSession() {
-    const { data: { session }, error } = await supabase.auth.getSession();
+    const { data: { user }, error } = await supabase.auth.getUser();
     throwIfError(error);
-    if (!session?.user) return null;
+    if (!user) return null;
+
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
       .select('id, display_name, role')
-      .eq('id', session.user.id)
-      .single();
-    if (profileError || !profile || !['admin', 'bursar', 'teacher', 'registrar'].includes(String(profile.role).toLowerCase())) {
+      .eq('id', user.id)
+      .maybeSingle();
+    throwIfError(profileError);
+
+    const allowedRoles = new Set(['admin', 'bursar', 'teacher', 'registrar']);
+    if (!profile || !allowedRoles.has(String(profile.role).toLowerCase())) {
       await supabase.auth.signOut();
       return null;
     }
-    return { id: profile.id, username: session.user.email, email: session.user.email, fullName: profile.display_name || session.user.email, role: profile.role };
+
+    return {
+      id: profile.id,
+      username: user.email,
+      email: user.email,
+      fullName: profile.display_name || user.email,
+      role: profile.role,
+    };
   },
 
   async adminLogout() {
@@ -457,139 +486,191 @@ export const api = {
   },
 
   // 10. Attendance API
-  async getAttendanceSummary(date?: string) {
-    const query = date ? `?date=${encodeURIComponent(date)}` : '';
-    const res = await fetch(`${API_BASE}/attendance/summary${query}`);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Failed to fetch attendance summary.');
-    return data;
+  async getAttendanceSummary(date = new Date().toISOString().slice(0, 10)) {
+    const statuses = ['Present', 'Absent', 'Late'] as const;
+    const results = await Promise.all(statuses.map(status =>
+      supabase.from('attendance').select('id', { count: 'exact', head: true }).eq('attendance_date', date).eq('status', status),
+    ));
+    results.forEach(({ error }) => throwIfError(error));
+    const [present, absent, late] = results.map(({ count }) => count ?? 0);
+    return { date, present, absent, late, total: present + absent + late };
   },
 
-  async getClassAttendance(className: string, date?: string) {
-    const query = date ? `?date=${encodeURIComponent(date)}` : '';
-    const res = await fetch(`${API_BASE}/attendance/class/${encodeURIComponent(className)}${query}`);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Failed to fetch class attendance.');
-    return data;
+  async getClassAttendance(className: string, date = new Date().toISOString().slice(0, 10)) {
+    validateText(className, 'Class', 2, 120);
+    const { data, error } = await supabase.from('attendance').select('*')
+      .eq('class_name', className).eq('attendance_date', date).order('created_at');
+    throwIfError(error);
+    return data ?? [];
   },
 
   async getStudentAttendance(admissionNo: string) {
-    const res = await fetch(`${API_BASE}/attendance/student/${encodeURIComponent(admissionNo)}`);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Failed to fetch student attendance.');
-    return data;
+    const studentId = await findStudentIdByAdmissionNo(admissionNo);
+    const { data, error } = await supabase.from('attendance').select('*')
+      .eq('student_id', studentId).order('attendance_date', { ascending: false });
+    throwIfError(error);
+    return data ?? [];
   },
 
   async markAttendance(payload: any) {
-    const res = await fetch(`${API_BASE}/attendance/mark`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Failed to mark attendance.');
+    const studentId = await findStudentIdByAdmissionNo(String(payload.admissionNo ?? payload.admission_no ?? ''));
+    const className = String(payload.className ?? payload.class_name ?? '').trim();
+    const status = String(payload.status ?? '').trim();
+    const date = String(payload.date ?? payload.attendance_date ?? new Date().toISOString().slice(0, 10));
+    validateText(className, 'Class', 2, 120);
+    if (!['Present', 'Absent', 'Late'].includes(status)) throw new Error('Choose a valid attendance status.');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('Enter a valid attendance date.');
+    const { data, error } = await supabase.from('attendance').insert({
+      student_id: studentId,
+      class_name: className,
+      attendance_date: date,
+      status,
+      remarks: String(payload.remarks ?? '').trim() || null,
+    }).select().single();
+    throwIfError(error);
     return data;
   },
 
   // 11. Assignments API
   async getAssignments(classGrade?: string, subject?: string, status?: string) {
-    const params = new URLSearchParams();
-    if (classGrade && classGrade !== 'All') params.append('classGrade', classGrade);
-    if (subject && subject !== 'All') params.append('subject', subject);
-    if (status && status !== 'All') params.append('status', status);
-
-    const res = await fetch(`${API_BASE}/assignments?${params.toString()}`);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Failed to fetch assignments.');
-    return data.assignments;
+    let query = supabase.from('assignments').select('*').order('due_date');
+    if (classGrade && classGrade !== 'All') query = query.eq('class_grade', classGrade);
+    if (subject && subject !== 'All') query = query.eq('subject', subject);
+    if (status && status !== 'All') query = query.eq('status', status);
+    const { data, error } = await query;
+    throwIfError(error);
+    return data ?? [];
   },
 
   async getAssignmentById(id: number) {
-    const res = await fetch(`${API_BASE}/assignments/${id}`);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Failed to fetch assignment.');
+    const { data, error } = await supabase.from('assignments').select('*').eq('id', id).single();
+    throwIfError(error);
     return data;
   },
 
   async createAssignment(assignmentData: any) {
-    const res = await fetch(`${API_BASE}/assignments`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(assignmentData)
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Failed to create assignment.');
+    const title = String(assignmentData.title ?? '').trim();
+    const subject = String(assignmentData.subject ?? '').trim();
+    const classGrade = String(assignmentData.classGrade ?? assignmentData.class_grade ?? '').trim();
+    const dueDate = String(assignmentData.dueDate ?? assignmentData.due_date ?? '');
+    const instructions = String(assignmentData.instructions ?? '').trim();
+    const maxScore = Number(assignmentData.maxScore ?? assignmentData.max_score ?? 20);
+    validateText(title, 'Title', 3, 180);
+    validateText(subject, 'Subject', 2, 120);
+    validateText(classGrade, 'Class', 2, 120);
+    validateText(instructions, 'Instructions', 1, 5000);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) throw new Error('Enter a valid assignment due date.');
+    if (!Number.isInteger(maxScore) || maxScore < 1 || maxScore > 1000) throw new Error('Maximum score must be between 1 and 1000.');
+    const { data, error } = await supabase.from('assignments').insert({
+      title, subject, class_grade: classGrade, due_date: dueDate, instructions, max_score: maxScore,
+      attachments_url: String(assignmentData.attachmentsUrl ?? assignmentData.attachments_url ?? '').trim() || null,
+      status: String(assignmentData.status ?? 'Active'),
+    }).select().single();
+    throwIfError(error);
     return data;
   },
 
   async submitAssignment(id: number, payload: { admissionNo: string; submissionText: string }) {
-    const res = await fetch(`${API_BASE}/assignments/${id}/submit`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Failed to submit assignment.');
+    const submissionText = String(payload.submissionText ?? '').trim();
+    validateText(submissionText, 'Submission', 1, 10000);
+    const studentId = await findStudentIdByAdmissionNo(payload.admissionNo);
+    const { data: assignment, error: assignmentError } = await supabase.from('assignments')
+      .select('id,status,due_date').eq('id', id).single();
+    throwIfError(assignmentError);
+    if (!assignment) throw new Error('Assignment not found.');
+    if (assignment.status !== 'Active' || assignment.due_date < new Date().toISOString().slice(0, 10)) {
+      throw new Error('This assignment is no longer accepting submissions.');
+    }
+    const { data, error } = await supabase.from('assignment_submissions').insert({
+      assignment_id: id, student_id: studentId, submission_text: submissionText,
+    }).select().single();
+    throwIfError(error);
     return data;
   },
 
   async gradeAssignmentSubmission(submissionId: number, payload: { score: number; teacherFeedback?: string; gradedBy?: string }) {
-    const res = await fetch(`${API_BASE}/assignments/submissions/${submissionId}/grade`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Failed to grade submission.');
+    const score = Number(payload.score);
+    if (!Number.isFinite(score) || score < 0) throw new Error('Enter a valid score.');
+    const { data: submission, error: submissionError } = await supabase.from('assignment_submissions')
+      .select('assignment_id').eq('id', submissionId).single();
+    throwIfError(submissionError);
+    if (!submission) throw new Error('Assignment submission not found.');
+    const { data: assignment, error: assignmentError } = await supabase.from('assignments')
+      .select('max_score').eq('id', submission.assignment_id).single();
+    throwIfError(assignmentError);
+    if (!assignment) throw new Error('Assignment not found.');
+    if (score > assignment.max_score) throw new Error(`Score cannot exceed ${assignment.max_score}.`);
+    const { data, error } = await supabase.from('assignment_submissions').update({
+      score, teacher_feedback: String(payload.teacherFeedback ?? '').trim() || null, status: 'Graded',
+    }).eq('id', submissionId).select().single();
+    throwIfError(error);
     return data;
   },
 
   async getStudentAssignments(admissionNo: string) {
-    const res = await fetch(`${API_BASE}/assignments/student/${encodeURIComponent(admissionNo)}`);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Failed to fetch student assignments.');
-    return data;
+    const studentId = await findStudentIdByAdmissionNo(admissionNo);
+    const { data, error } = await supabase.from('assignment_submissions')
+      .select('*,assignment:assignments(*)').eq('student_id', studentId).order('submission_date', { ascending: false });
+    throwIfError(error);
+    return data ?? [];
   },
 
   // 12. CBT Online Testing API
   async getCbtExams() {
-    const res = await fetch(`${API_BASE}/cbt/exams`);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Failed to fetch CBT exams.');
-    return data.exams;
+    const { data, error } = await supabase.from('cbt_exams')
+      .select('id,title,subject,target_class,duration_minutes,total_questions,pass_percentage,is_active,instructions,created_at')
+      .order('created_at', { ascending: false });
+    throwIfError(error);
+    return data ?? [];
   },
 
   async startCbtExam(id: number) {
-    const res = await fetch(`${API_BASE}/cbt/exams/${id}`);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Failed to start CBT exam.');
-    return data;
+    const { data: exam, error: examError } = await supabase.from('cbt_exams').select('*').eq('id', id).single();
+    throwIfError(examError);
+    if (!exam.is_active) throw new Error('This exam is not currently available.');
+    const { data: questions, error } = await supabase.from('cbt_questions')
+      .select('id,exam_id,question_text,option_a,option_b,option_c,option_d')
+      .eq('exam_id', id).order('id');
+    throwIfError(error);
+    return { ...exam, questions: questions ?? [] };
   },
 
   async submitCbtExam(id: number, payload: { admissionNo: string; answers: Record<number, string> }) {
-    const res = await fetch(`${API_BASE}/cbt/exams/${id}/submit`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Failed to submit CBT answers.');
+    const studentId = await findStudentIdByAdmissionNo(payload.admissionNo);
+    const { data: exam, error: examError } = await supabase.from('cbt_exams')
+      .select('id,total_questions,pass_percentage,is_active').eq('id', id).single();
+    throwIfError(examError);
+    if (!exam) throw new Error('Exam not found.');
+    if (!exam.is_active) throw new Error('This exam is not currently available.');
+    const { data: questions, error: questionsError } = await supabase.from('cbt_questions')
+      .select('id,correct_option').eq('exam_id', id);
+    throwIfError(questionsError);
+    if (!questions?.length) throw new Error('This exam does not have any questions.');
+    const score = questions.reduce((total, question) =>
+      total + (String(payload.answers[question.id] ?? '').toUpperCase() === String(question.correct_option).toUpperCase() ? 1 : 0), 0);
+    const percentage = Math.round((score / questions.length) * 10000) / 100;
+    const { data, error } = await supabase.from('cbt_attempts').insert({
+      exam_id: id, student_id: studentId, score, total_questions: questions.length,
+      percentage, passed: percentage >= Number(exam.pass_percentage),
+    }).select().single();
+    throwIfError(error);
     return data;
   },
 
   async getStudentCbtAttempts(admissionNo: string) {
-    const res = await fetch(`${API_BASE}/cbt/attempts/${encodeURIComponent(admissionNo)}`);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Failed to fetch student CBT history.');
-    return data.attempts;
+    const studentId = await findStudentIdByAdmissionNo(admissionNo);
+    const { data, error } = await supabase.from('cbt_attempts').select('*')
+      .eq('student_id', studentId).order('completed_at', { ascending: false });
+    throwIfError(error);
+    return data ?? [];
   },
 
   // 13. Timetable API
   async getClassTimetable(className: string) {
-    const res = await fetch(`${API_BASE}/timetable/class/${encodeURIComponent(className)}`);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Failed to fetch timetable.');
-    return data;
+    const { data, error } = await supabase.from('timetables').select('*')
+      .eq('class_name', className).order('day_of_week').order('period_number');
+    throwIfError(error);
+    return data ?? [];
   },
 
   async getExamSchedules(filters?: { session?: string; term?: string; examType?: string; classGrade?: string }) {
@@ -605,39 +686,39 @@ export const api = {
 
   // 14. Hostels API
   async getHostels() {
-    const res = await fetch(`${API_BASE}/hostels`);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Failed to fetch hostels.');
-    return data.hostels;
+    const { data, error } = await supabase.from('hostels').select('*').order('name');
+    throwIfError(error);
+    return data ?? [];
   },
 
   async getHostelAllocations(hostelId: number) {
-    const res = await fetch(`${API_BASE}/hostels/${hostelId}/allocations`);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Failed to fetch hostel allocations.');
-    return data;
+    const { data, error } = await supabase.from('hostel_allocations').select('*')
+      .eq('hostel_id', hostelId).order('allocated_at', { ascending: false });
+    throwIfError(error);
+    return data ?? [];
   },
 
   async allocateHostelBed(payload: { hostelId: number; admissionNo: string; roomNo: string; bedNo: string; session?: string }) {
-    const res = await fetch(`${API_BASE}/hostels/allocate`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Failed to allocate hostel bed.');
+    const studentId = await findStudentIdByAdmissionNo(payload.admissionNo);
+    validateText(payload.roomNo, 'Room number', 1, 80);
+    validateText(payload.bedNo, 'Bed number', 1, 80);
+    validateText(payload.session ?? '', 'Session', 4, 30);
+    const { data, error } = await supabase.from('hostel_allocations').insert({
+      hostel_id: payload.hostelId, student_id: studentId, room_no: payload.roomNo.trim(),
+      bed_no: payload.bedNo.trim(), session: payload.session, status: 'Occupied',
+    }).select().single();
+    throwIfError(error);
     return data;
   },
 
   // 15. Audit Logs API
   async getAuditLogs(limit = 100, module?: string) {
-    const params = new URLSearchParams();
-    params.append('limit', String(limit));
-    if (module) params.append('module', module);
-
-    const res = await fetch(`${API_BASE}/logs?${params.toString()}`);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Failed to fetch audit logs.');
-    return data.logs;
+    const requestedLimit = Number.isFinite(limit) ? Math.trunc(limit) : 100;
+    const safeLimit = Math.min(Math.max(requestedLimit, 1), 500);
+    let query = supabase.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(safeLimit);
+    if (module?.trim()) query = query.eq('module', module.trim());
+    const { data, error } = await query;
+    throwIfError(error);
+    return data ?? [];
   },
 };

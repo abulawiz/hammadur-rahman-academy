@@ -386,7 +386,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                     onChange={(e) => setPassword(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-school-blue/40"
                   />
-                  <p className="text-[10px] text-slate-400 mt-1">Default password: <strong>admin123</strong> or <strong>bursar123</strong></p>
+                  <p className="text-[10px] text-slate-400 mt-1">Sign in with your provisioned school staff account.</p>
                 </div>
 
                 <button
