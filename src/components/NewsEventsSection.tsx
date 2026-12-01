@@ -67,6 +67,7 @@ export const NewsEventsSection: React.FC = () => {
                   <button
                     key={cat}
                     onClick={() => setSelectedFilter(cat)}
+                    aria-pressed={selectedFilter === cat}
                     className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
                       selectedFilter === cat
                         ? 'bg-school-dark dark:bg-school-gold text-white dark:text-school-dark font-bold'
@@ -152,21 +153,14 @@ export const NewsEventsSection: React.FC = () => {
               ))}
             </div>
 
-            {/* Term Calendar Box */}
             <div className="p-5 rounded-2xl bg-school-dark dark:bg-black text-white border border-school-gold/30 space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="text-sm font-bold text-school-gold">2026/2027 Academic Calendar</h4>
-                <span className="text-[10px] bg-white/10 px-2 py-0.5 rounded text-slate-300">Official</span>
+                <h4 className="text-sm font-bold text-school-gold">Academic calendar</h4>
+                <span className="text-[10px] bg-white/10 px-2 py-0.5 rounded text-slate-300">Live schedule</span>
               </div>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Download the complete three-term academic schedule covering examinations, visiting days, mid-term breaks, and graduation festivities.
+                Examination dates above are loaded from the school database. Term breaks and downloadable calendar documents will appear here when they are published.
               </p>
-              <button 
-                onClick={() => alert("Hammadur Rahman Academy 2026/2027 Academic Calendar PDF will download shortly.")}
-                className="w-full py-2.5 px-3 rounded-xl bg-school-navy hover:bg-school-blue text-xs font-bold text-white flex items-center justify-center gap-2 border border-school-gold/20 transition-colors"
-              >
-                <span>Download Term Calendar (PDF)</span>
-              </button>
             </div>
 
           </div>

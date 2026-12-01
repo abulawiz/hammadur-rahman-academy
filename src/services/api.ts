@@ -108,13 +108,22 @@ export const api = {
 
   // 2. Students API
   async getStudents(search?: string, classGrade?: string, status?: string) {
-    let query = supabase.from('students').select('id,admission_no,full_name,class_grade,gender,dob,state_of_origin,lga,guardian_name,guardian_phone,guardian_email,enrollment_type,status').order('full_name');
-    if (search?.trim()) query = query.ilike('full_name', `%${search.trim()}%`);
-    if (classGrade && classGrade !== 'All') query = query.eq('class_grade', classGrade);
-    if (status && status !== 'All') query = query.eq('status', status);
-    const { data, error } = await query;
-    throwIfError(error);
-    return data ?? [];
+    const buildQuery = () => {
+      let query = supabase.from('students').select('id,admission_no,full_name,class_grade,gender,dob,state_of_origin,lga,guardian_name,guardian_phone,guardian_email,enrollment_type,status').order('full_name');
+      if (classGrade && classGrade !== 'All') query = query.eq('class_grade', classGrade);
+      if (status && status !== 'All') query = query.eq('status', status);
+      return query;
+    };
+    const normalizedSearch = search?.trim();
+    const requests = normalizedSearch
+      ? [
+          buildQuery().ilike('full_name', `%${normalizedSearch}%`),
+          buildQuery().eq('admission_no', normalizedSearch.toUpperCase()),
+        ]
+      : [buildQuery()];
+    const results = await Promise.all(requests);
+    results.forEach(({ error }) => throwIfError(error));
+    return Array.from(new Map(results.flatMap(({ data }) => data ?? []).map(student => [student.id, student])).values());
   },
 
   async enrollStudent(studentData: any) {
@@ -272,11 +281,19 @@ export const api = {
     };
     validateText(values.first_name, 'First name', 1, 80);
     validateText(values.last_name, 'Last name', 1, 80);
+    validateText(values.gender, 'Gender', 1, 40);
+    validateText(values.class_applied, 'Class applied for', 1, 120);
+    validateText(values.enrollment_type, 'Enrollment type', 1, 80);
+    validateText(values.state_of_origin, 'State of origin', 1, 120);
+    validateText(values.lga, 'Local government area', 1, 120);
     validateText(values.parent_name, 'Parent name', 2, 120);
     validateText(values.parent_phone, 'Phone number', 7, 30);
     validateText(values.parent_email, 'Email', 3, 254);
     validateText(values.parent_address, 'Address', 5, 500);
     validateText(values.previous_school, 'Previous school', 1, 200);
+    if (values.last_class_passed.length > 120) throw new Error('Last class passed must be 120 characters or fewer.');
+    if (values.medical_notes.length > 1000) throw new Error('Medical notes must be 1,000 characters or fewer.');
+    if (!['Male', 'Female'].includes(values.gender)) throw new Error('Choose a valid gender.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.parent_email)) throw new Error('Enter a valid parent email address.');
     if (!values.dob || Number.isNaN(Date.parse(values.dob)) || new Date(values.dob) > new Date()) throw new Error('Enter a valid date of birth in the past.');
 
@@ -461,27 +478,36 @@ export const api = {
     throwIfError(error);
   },
 
-  async getAdminStats() {
-    const [students, applications, staff, classes, inquiries, announcements, results, payments] = await Promise.all([
+  async getAdminStats(role: string) {
+    const normalizedRole = String(role).toLowerCase();
+    const canViewFees = normalizedRole === 'admin' || normalizedRole === 'bursar';
+    const canViewStaff = normalizedRole === 'admin';
+    const today = new Date().toISOString().slice(0, 10);
+    const [students, exams] = await Promise.all([
       supabase.from('students').select('id', { count: 'exact', head: true }).eq('status', 'Enrolled'),
-      supabase.from('admission_applications').select('id', { count: 'exact', head: true }).eq('status', 'Pending Review'),
-      supabase.from('staff').select('id', { count: 'exact', head: true }).eq('status', 'Active'),
-      supabase.from('academic_classes').select('id', { count: 'exact', head: true }),
-      supabase.from('inquiries').select('id', { count: 'exact', head: true }).eq('status', 'Unread'),
-      supabase.from('announcements').select('id', { count: 'exact', head: true }).eq('published', true),
-      supabase.from('student_results').select('id', { count: 'exact', head: true }),
-      supabase.from('fee_payments').select('amount_paid').eq('status', 'Verified'),
+      supabase.from('exam_schedules').select('id', { count: 'exact', head: true }).gte('exam_date', today),
     ]);
-    [students, applications, staff, classes, inquiries, announcements, results, payments].forEach(({ error }) => throwIfError(error));
+    throwIfError(students.error);
+    throwIfError(exams.error);
+
+    let activeStaff: number | null = null;
+    let totalFeesCollected: number | null = null;
+    if (canViewStaff) {
+      const { count, error } = await supabase.from('staff').select('id', { count: 'exact', head: true }).eq('status', 'Active');
+      throwIfError(error);
+      activeStaff = count ?? 0;
+    }
+    if (canViewFees) {
+      const { data, error } = await supabase.from('fee_payments').select('amount_paid').eq('status', 'Verified');
+      throwIfError(error);
+      totalFeesCollected = (data ?? []).reduce((sum, payment) => sum + Number(payment.amount_paid), 0);
+    }
+
     return {
       activeStudents: students.count ?? 0,
-      pendingAdmissions: applications.count ?? 0,
-      activeStaff: staff.count ?? 0,
-      totalClasses: classes.count ?? 0,
-      unreadInquiries: inquiries.count ?? 0,
-      activeAnnouncements: announcements.count ?? 0,
-      publishedResults: results.count ?? 0,
-      totalFeesCollected: (payments.data ?? []).reduce((sum, payment) => sum + Number(payment.amount_paid), 0),
+      activeStaff,
+      upcomingExams: exams.count ?? 0,
+      totalFeesCollected,
     };
   },
 

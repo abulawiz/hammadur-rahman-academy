@@ -66,6 +66,9 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
   const [inquiries, setInquiries] = useState<any[]>([]);
   const [feeSchedules, setFeeSchedules] = useState<any[]>([]);
   const [feePayments, setFeePayments] = useState<any[]>([]);
+  const role = String(adminUser?.role ?? '').toLowerCase();
+  const isAdminRole = role === 'admin';
+  const canManageFees = isAdminRole || role === 'bursar';
 
   // Modals & sub-forms
   const [showAddStudent, setShowAddStudent] = useState(false);
@@ -111,7 +114,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
     if (isAuthenticated) {
       loadDashboardData();
     }
-  }, [isAuthenticated, activeTab]);
+  }, [isAuthenticated, activeTab, role]);
 
   if (!isOpen) return null;
 
@@ -124,8 +127,8 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
       const data = await api.adminLogin(username, password);
       setIsAuthenticated(true);
       setAdminUser(data.admin);
+      setActiveTab('overview');
       if (onLoginUser) onLoginUser(data.admin);
-      loadDashboardData();
     } catch (err: any) {
       setLoginError(err.message || 'Unable to sign in. Please check your credentials and try again.');
     } finally {
@@ -139,12 +142,12 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
     try {
       const [studentsData, appsData, staffData, noticesData, inqsData, schedulesData, paymentsData, classesData] = await Promise.all([
         api.getStudents(studentSearch),
-        api.getApplications(),
-        api.getStaff(),
+        isAdminRole ? api.getApplications() : Promise.resolve([]),
+        isAdminRole ? api.getStaff() : Promise.resolve([]),
         api.getAnnouncements(),
-        api.getInquiries(),
-        api.getFeeSchedules(),
-        api.getFeePayments(),
+        isAdminRole ? api.getInquiries() : Promise.resolve([]),
+        canManageFees ? api.getFeeSchedules() : Promise.resolve([]),
+        canManageFees ? api.getFeePayments() : Promise.resolve([]),
         api.getClasses(),
       ]);
       setStudents(studentsData);
@@ -437,6 +440,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                     Students ({stats?.enrolledStudents || 0})
                   </button>
                   <button
+                    hidden={!isAdminRole}
                     onClick={() => setActiveTab('applications')}
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 ${
                       activeTab === 'applications'
@@ -450,6 +454,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                     )}
                   </button>
                   <button
+                    hidden={!isAdminRole}
                     onClick={() => setActiveTab('staff')}
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                       activeTab === 'staff'
@@ -460,6 +465,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                     Staff ({stats?.activeStaff || 0})
                   </button>
                   <button
+                    hidden={!canManageFees}
                     onClick={() => setActiveTab('fees')}
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                       activeTab === 'fees'
@@ -480,6 +486,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                     Bulletins
                   </button>
                   <button
+                    hidden={!isAdminRole}
                     onClick={() => setActiveTab('inquiries')}
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 ${
                       activeTab === 'inquiries'
@@ -515,7 +522,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                       </div>
                     </div>
 
-                    <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+                    <div hidden={!isAdminRole} className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
                       <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
                         <span className="text-xs font-bold uppercase">Applicants</span>
                         <Users className="w-4 h-4 text-school-blue" />
@@ -528,7 +535,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                       </div>
                     </div>
 
-                    <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+                    <div hidden={!isAdminRole} className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
                       <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
                         <span className="text-xs font-bold uppercase">Faculty & Staff</span>
                         <Briefcase className="w-4 h-4 text-purple-600" />
@@ -541,7 +548,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                       </div>
                     </div>
 
-                    <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+                    <div hidden={!canManageFees} className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
                       <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
                         <span className="text-xs font-bold uppercase">Fee Collections</span>
                         <CreditCard className="w-4 h-4 text-school-gold" />
@@ -606,7 +613,9 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                           placeholder="Search student by name, admission no..."
                           value={studentSearch}
                           onChange={(e) => setStudentSearch(e.target.value)}
-                          onKeyDown={(e) => e.key === 'Enter' && loadDashboardData()}
+                          onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229) loadDashboardData();
+                    }}
                           className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"
                         />
                       </div>
@@ -770,7 +779,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
               )}
 
               {/* TAB 3: ADMISSIONS APPLICATIONS */}
-              {activeTab === 'applications' && (
+              {isAdminRole && activeTab === 'applications' && (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <h5 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -845,7 +854,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
               )}
 
               {/* TAB 4: STAFF DIRECTORY */}
-              {activeTab === 'staff' && (
+              {isAdminRole && activeTab === 'staff' && (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <h5 className="text-sm font-bold text-slate-900 dark:text-white">
@@ -975,7 +984,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
               )}
 
               {/* TAB 5: BURSARY & FEES */}
-              {activeTab === 'fees' && (
+              {canManageFees && activeTab === 'fees' && (
                 <div className="space-y-6">
                   {/* Fee Schedules Card */}
                   <div className="space-y-3">
@@ -1242,7 +1251,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
               )}
 
               {/* TAB 7: INQUIRIES */}
-              {activeTab === 'inquiries' && (
+              {isAdminRole && activeTab === 'inquiries' && (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <h5 className="text-sm font-bold text-slate-900 dark:text-white">

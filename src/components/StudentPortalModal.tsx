@@ -158,6 +158,7 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({ isOpen, 
                       onChange={(e) => setTerm(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs"
                     >
+                      <option value="">Latest available</option>
                       <option>Third Term</option>
                       <option>Second Term</option>
                       <option>First Term</option>
@@ -166,16 +167,16 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({ isOpen, 
 
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                      Academic Session
+                      Academic Session (optional)
                     </label>
-                    <select
+                    <input
+                      type="text"
                       value={session}
                       onChange={(e) => setSession(e.target.value)}
+                      placeholder="Leave blank for latest"
+                      maxLength={30}
                       className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs"
-                    >
-                      <option>2025/2026</option>
-                      <option>2024/2025</option>
-                    </select>
+                    />
                   </div>
                 </div>
 
