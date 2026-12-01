@@ -4,6 +4,7 @@ import { AdminDashboardModal } from './components/AdminDashboardModal';
 import { AdminSection } from './components/AdminSection';
 import { SiteFooter } from './components/SiteFooter';
 import { SiteHeader } from './components/SiteHeader';
+import { SiteSidebar } from './components/SiteSidebar';
 import { api } from './services/api';
 import { supabase } from './services/supabase';
 import { HomePage } from './pages/HomePage';
@@ -52,21 +53,26 @@ function AppRoutes({ isDarkMode, onToggleDarkMode }: { isDarkMode: boolean; onTo
     <>
       <ScrollToTop />
       <RouteMetadata />
-      {!isStandalonePortal && <SiteHeader isDarkMode={isDarkMode} onToggleDarkMode={onToggleDarkMode} />}
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="/academics" element={<AcademicsPage />} />
-        <Route path="/admissions" element={<AdmissionsPage />} />
-        <Route path="/admissions/apply" element={<AdmissionApplicationPage />} />
-        <Route path="/campus" element={<CampusPage />} />
-        <Route path="/news" element={<NewsPage />} />
-        <Route path="/contact" element={<ContactPage />} />
-        <Route path="/student-portal" element={<StudentResultsPage />} />
-        <Route path="/staff" element={<StaffPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-      {!isStandalonePortal && <SiteFooter />}
+      <div className="flex min-h-screen">
+        <main className="min-w-0 flex-1">
+          {!isStandalonePortal && <SiteHeader isDarkMode={isDarkMode} onToggleDarkMode={onToggleDarkMode} />}
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/academics" element={<AcademicsPage />} />
+            <Route path="/admissions" element={<AdmissionsPage />} />
+            <Route path="/admissions/apply" element={<AdmissionApplicationPage />} />
+            <Route path="/campus" element={<CampusPage />} />
+            <Route path="/news" element={<NewsPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/student-portal" element={<StudentResultsPage />} />
+            <Route path="/staff" element={<StaffPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+          {!isStandalonePortal && <SiteFooter />}
+        </main>
+        {!isStandalonePortal && <SiteSidebar />}
+      </div>
     </>
   );
 }
