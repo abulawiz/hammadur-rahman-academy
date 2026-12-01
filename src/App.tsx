@@ -47,6 +47,7 @@ function RouteMetadata() {
 
 function AppRoutes({ isDarkMode, onToggleDarkMode }: { isDarkMode: boolean; onToggleDarkMode: () => void }) {
   const location = useLocation();
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const isStandalonePortal = location.pathname === '/student-portal' || location.pathname === '/admissions/apply';
 
   return (
@@ -55,7 +56,7 @@ function AppRoutes({ isDarkMode, onToggleDarkMode }: { isDarkMode: boolean; onTo
       <RouteMetadata />
       <div className="flex min-h-screen">
         <main className="min-w-0 flex-1">
-          {!isStandalonePortal && <SiteHeader isDarkMode={isDarkMode} onToggleDarkMode={onToggleDarkMode} />}
+          {!isStandalonePortal && <SiteHeader isDarkMode={isDarkMode} onToggleDarkMode={onToggleDarkMode} isSidebarOpen={isSidebarOpen} onToggleSidebar={() => setIsSidebarOpen((open) => !open)} />}
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/about" element={<AboutPage />} />
@@ -71,7 +72,7 @@ function AppRoutes({ isDarkMode, onToggleDarkMode }: { isDarkMode: boolean; onTo
           </Routes>
           {!isStandalonePortal && <SiteFooter />}
         </main>
-        {!isStandalonePortal && <SiteSidebar />}
+        {!isStandalonePortal && <SiteSidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />}
       </div>
     </>
   );
