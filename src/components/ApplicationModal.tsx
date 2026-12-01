@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { SCHOOL_INFO } from '../data/schoolData';
 import { api } from '../services/api';
 import { 
   X, 
@@ -7,8 +6,7 @@ import {
   CheckCircle, 
   ArrowRight, 
   ArrowLeft,
-  Printer,
-  Database
+  Printer
 } from 'lucide-react';
 
 interface ApplicationModalProps {
@@ -104,6 +102,8 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({ isOpen, onCl
           
           {!isSuccess ? (
             <div>
+              {error && <p role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
+
               {/* Stepper Progress */}
               <div className="flex items-center justify-between mb-8 max-w-sm mx-auto">
                 <div className="flex flex-col items-center">
@@ -146,8 +146,9 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({ isOpen, onCl
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">First Name *</label>
+                        <label htmlFor="student-first-name" className="block text-xs font-bold text-slate-700 mb-1">First Name *</label>
                         <input
+                          id="student-first-name"
                           type="text"
                           required
                           placeholder="e.g. Ibrahim"
@@ -158,8 +159,9 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({ isOpen, onCl
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">Surname / Last Name *</label>
+                        <label htmlFor="student-last-name" className="block text-xs font-bold text-slate-700 mb-1">Surname / Last Name *</label>
                         <input
+                          id="student-last-name"
                           type="text"
                           required
                           placeholder="e.g. Abubakar"
@@ -172,8 +174,9 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({ isOpen, onCl
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">Gender *</label>
+                        <label htmlFor="student-gender" className="block text-xs font-bold text-slate-700 mb-1">Gender *</label>
                         <select
+                          id="student-gender"
                           value={formData.gender}
                           onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
                           className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"
@@ -184,8 +187,9 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({ isOpen, onCl
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">Date of Birth *</label>
+                        <label htmlFor="student-dob" className="block text-xs font-bold text-slate-700 mb-1">Date of Birth *</label>
                         <input
+                          id="student-dob"
                           type="date"
                           required
                           value={formData.dob}
@@ -195,8 +199,9 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({ isOpen, onCl
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">Boarding / Day *</label>
+                        <label htmlFor="enrollment-type" className="block text-xs font-bold text-slate-700 mb-1">Boarding / Day *</label>
                         <select
+                          id="enrollment-type"
                           value={formData.enrollmentType}
                           onChange={(e) => setFormData({ ...formData, enrollmentType: e.target.value })}
                           className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"
@@ -208,8 +213,9 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({ isOpen, onCl
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Class Applied For *</label>
+                      <label htmlFor="class-applied" className="block text-xs font-bold text-slate-700 mb-1">Class Applied For *</label>
                       <select
+                        id="class-applied"
                         value={formData.classApplied}
                         onChange={(e) => setFormData({ ...formData, classApplied: e.target.value })}
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"
@@ -225,8 +231,9 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({ isOpen, onCl
 
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">State of Origin</label>
+                        <label htmlFor="state-of-origin" className="block text-xs font-bold text-slate-700 mb-1">State of Origin</label>
                         <input
+                          id="state-of-origin"
                           type="text"
                           value={formData.stateOfOrigin}
                           onChange={(e) => setFormData({ ...formData, stateOfOrigin: e.target.value })}
@@ -234,8 +241,9 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({ isOpen, onCl
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">Local Govt Area (LGA)</label>
+                        <label htmlFor="local-government-area" className="block text-xs font-bold text-slate-700 mb-1">Local Govt Area (LGA)</label>
                         <input
+                          id="local-government-area"
                           type="text"
                           value={formData.lga}
                           onChange={(e) => setFormData({ ...formData, lga: e.target.value })}
@@ -254,11 +262,12 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({ isOpen, onCl
                     </h4>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Parent/Guardian Full Name *</label>
+                      <label htmlFor="guardian-name" className="block text-xs font-bold text-slate-700 mb-1">Parent/Guardian Full Name *</label>
                       <input
-                        type="text"
-                        required
-                        placeholder="e.g. Alhaji Mohammed Danladi"
+                          id="guardian-name"
+                          type="text"
+                          required
+                          placeholder="e.g. Alhaji Mohammed Danladi"
                         value={formData.parentName}
                         onChange={(e) => setFormData({ ...formData, parentName: e.target.value })}
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-school-blue/40"
@@ -267,8 +276,9 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({ isOpen, onCl
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">Emergency Phone Number *</label>
+                        <label htmlFor="guardian-phone" className="block text-xs font-bold text-slate-700 mb-1">Emergency Phone Number *</label>
                         <input
+                          id="guardian-phone"
                           type="tel"
                           required
                           placeholder="0803 000 0000"
@@ -279,8 +289,9 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({ isOpen, onCl
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">Parent Email Address *</label>
+                        <label htmlFor="guardian-email" className="block text-xs font-bold text-slate-700 mb-1">Parent Email Address *</label>
                         <input
+                          id="guardian-email"
                           type="email"
                           required
                           placeholder="parent@example.com"
@@ -292,8 +303,9 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({ isOpen, onCl
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Residential Address *</label>
+                      <label htmlFor="guardian-address" className="block text-xs font-bold text-slate-700 mb-1">Residential Address *</label>
                       <textarea
+                        id="guardian-address"
                         rows={2}
                         required
                         placeholder="e.g. Plot 15, GRA, Lafia, Nasarawa State"
@@ -313,11 +325,12 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({ isOpen, onCl
                     </h4>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Primary or Previous School Attended *</label>
+                      <label htmlFor="previous-school" className="block text-xs font-bold text-slate-700 mb-1">Primary or Previous School Attended *</label>
                       <input
-                        type="text"
-                        required
-                        placeholder="e.g. Al-Iman International School, Lafia"
+                          id="previous-school"
+                          type="text"
+                          required
+                          placeholder="e.g. Al-Iman International School, Lafia"
                         value={formData.previousSchool}
                         onChange={(e) => setFormData({ ...formData, previousSchool: e.target.value })}
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
@@ -325,20 +338,22 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({ isOpen, onCl
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Last Class Completed</label>
+                      <label htmlFor="last-class-completed" className="block text-xs font-bold text-slate-700 mb-1">Last Class Completed</label>
                       <input
-                        type="text"
-                        value={formData.lastClassPassed}
+                          id="last-class-completed"
+                          type="text"
+                          value={formData.lastClassPassed}
                         onChange={(e) => setFormData({ ...formData, lastClassPassed: e.target.value })}
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Known Allergies or Medical Conditions (if any)</label>
+                      <label htmlFor="medical-notes" className="block text-xs font-bold text-slate-700 mb-1">Known Allergies or Medical Conditions (if any)</label>
                       <input
-                        type="text"
-                        placeholder="e.g. None or Asthma, Peanuts allergy"
+                          id="medical-notes"
+                          type="text"
+                          placeholder="e.g. None or Asthma, Peanuts allergy"
                         value={formData.medicalNotes}
                         onChange={(e) => setFormData({ ...formData, medicalNotes: e.target.value })}
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
@@ -346,7 +361,7 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({ isOpen, onCl
                     </div>
 
                     <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-800">
-                      <strong>Note:</strong> By submitting this form, you confirm that all information provided is accurate and agree to appear for the screening examination on Saturday, 8th August 2026 at Lafia campus.
+                      <strong>Note:</strong> By submitting this form, you confirm that the information provided is accurate. The admissions office will contact you with current screening and enrollment details.
                     </div>
                   </div>
                 )}

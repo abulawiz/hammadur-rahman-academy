@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import useSWR from 'swr';
 import { 
   ShieldCheck, 
   Lock, 
@@ -36,6 +37,12 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+  const role = String(adminUser?.role ?? '').toLowerCase();
+  const canViewFees = role === 'admin' || role === 'bursar';
+  const { data: liveStats, error: statsError, isLoading: statsLoading } = useSWR(
+    adminUser ? `admin-stats-${role}` : null,
+    () => api.getAdminStats(role),
+  );
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -301,44 +308,55 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
               </div>
             </div>
 
-            {/* Quick Metrics Bar */}
+            {/* Live metrics are limited to data the signed-in role is allowed to view. */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
               <div className="bg-emerald-950/70 p-4 rounded-2xl border border-emerald-800">
                 <div className="flex items-center justify-between text-xs text-emerald-300 mb-1">
                   <span>Enrolled Students</span>
                   <Users className="w-4 h-4 text-school-gold" />
                 </div>
-                <div className="text-2xl sm:text-3xl font-extrabold text-white">4</div>
-                <span className="text-[10px] text-emerald-400 mt-1 block">Active across Junior & Senior arms</span>
-              </div>
-
-              <div className="bg-emerald-950/70 p-4 rounded-2xl border border-emerald-800">
-                <div className="flex items-center justify-between text-xs text-emerald-300 mb-1">
-                  <span>Faculty & Staff</span>
-                  <GraduationCap className="w-4 h-4 text-school-gold" />
+                <div className="text-2xl sm:text-3xl font-extrabold text-white" aria-live="polite">
+                  {statsLoading ? '…' : statsError ? '—' : liveStats?.activeStudents ?? 0}
                 </div>
-                <div className="text-2xl sm:text-3xl font-extrabold text-white">5</div>
-                <span className="text-[10px] text-emerald-400 mt-1 block">TRCN certified instructors</span>
+                <span className="text-[10px] text-emerald-400 mt-1 block">Live records from the school database</span>
               </div>
 
-              <div className="bg-emerald-950/70 p-4 rounded-2xl border border-emerald-800">
-                <div className="flex items-center justify-between text-xs text-emerald-300 mb-1">
-                  <span>Fee Collections</span>
-                  <CreditCard className="w-4 h-4 text-school-gold" />
+              {liveStats?.activeStaff !== null && liveStats?.activeStaff !== undefined && (
+                <div className="bg-emerald-950/70 p-4 rounded-2xl border border-emerald-800">
+                  <div className="flex items-center justify-between text-xs text-emerald-300 mb-1">
+                    <span>Faculty & Staff</span>
+                    <GraduationCap className="w-4 h-4 text-school-gold" />
+                  </div>
+                  <div className="text-2xl sm:text-3xl font-extrabold text-white">{liveStats.activeStaff}</div>
+                  <span className="text-[10px] text-emerald-400 mt-1 block">Active staff records</span>
                 </div>
-                <div className="text-2xl sm:text-3xl font-extrabold text-white">₦450,000</div>
-                <span className="text-[10px] text-emerald-400 mt-1 block">Verified terminal bursary receipts</span>
-              </div>
+              )}
+
+              {canViewFees && (
+                <div className="bg-emerald-950/70 p-4 rounded-2xl border border-emerald-800">
+                  <div className="flex items-center justify-between text-xs text-emerald-300 mb-1">
+                    <span>Fee Collections</span>
+                    <CreditCard className="w-4 h-4 text-school-gold" />
+                  </div>
+                  <div className="text-2xl sm:text-3xl font-extrabold text-white">
+                    {statsLoading ? '…' : statsError ? '—' : `₦${(liveStats?.totalFeesCollected ?? 0).toLocaleString()}`}
+                  </div>
+                  <span className="text-[10px] text-emerald-400 mt-1 block">Verified receipts</span>
+                </div>
+              )}
 
               <div className="bg-emerald-950/70 p-4 rounded-2xl border border-emerald-800">
                 <div className="flex items-center justify-between text-xs text-emerald-300 mb-1">
-                  <span>Active CBT Exams</span>
+                  <span>Upcoming Exams</span>
                   <Laptop className="w-4 h-4 text-school-gold" />
                 </div>
-                <div className="text-2xl sm:text-3xl font-extrabold text-white">2</div>
-                <span className="text-[10px] text-emerald-400 mt-1 block">120-Seat Solar Lab Mock Tests</span>
+                <div className="text-2xl sm:text-3xl font-extrabold text-white" aria-live="polite">
+                  {statsLoading ? '…' : statsError ? '—' : liveStats?.upcomingExams ?? 0}
+                </div>
+                <span className="text-[10px] text-emerald-400 mt-1 block">From the published exam calendar</span>
               </div>
             </div>
+            {statsError && <p role="alert" className="mt-3 text-xs text-red-300">Live metrics could not be loaded. Try opening the dashboard again.</p>}
 
             {/* Module Shortcuts Grid */}
             <div className="mt-8 pt-8 border-t border-emerald-800/80">

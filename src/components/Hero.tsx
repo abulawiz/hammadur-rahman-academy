@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowDown, ArrowRight, BookOpen, HeartHandshake, Landmark } from 'lucide-react';
+import { ArrowDown, ArrowRight, BookOpen, HeartHandshake, KeyRound, Landmark } from 'lucide-react';
 
 interface HeroProps {
   onOpenApply: () => void;
@@ -7,7 +7,7 @@ interface HeroProps {
   onExploreAcademics: () => void;
 }
 
-export const Hero: React.FC<HeroProps> = ({ onOpenApply, onExploreAcademics }) => (
+export const Hero: React.FC<HeroProps> = ({ onOpenApply, onOpenPortal, onExploreAcademics }) => (
   <section id="home" className="relative overflow-hidden bg-[#f6f5ef] pb-16 pt-36 text-[#173b2b] sm:pt-40 lg:pb-24 lg:pt-44">
     <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-[1.02fr_.98fr] lg:gap-16">
       <div className="max-w-2xl">
@@ -27,7 +27,14 @@ export const Hero: React.FC<HeroProps> = ({ onOpenApply, onExploreAcademics }) =
             onClick={onOpenApply}
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-[#145b3a] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0e482d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bd982b] focus-visible:ring-offset-2"
           >
-            Ask about admissions <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            Start an application <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={onOpenPortal}
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-[#c9d4c9] bg-white px-5 py-3 text-sm font-semibold text-[#173b2b] transition-colors hover:border-[#145b3a] hover:bg-[#f0f4ef] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bd982b] focus-visible:ring-offset-2"
+          >
+            <KeyRound className="h-4 w-4" aria-hidden="true" /> Student results
           </button>
           <button
             type="button"
