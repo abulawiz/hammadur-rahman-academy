@@ -46,19 +46,6 @@ export function SiteHeader({ isDarkMode, onToggleDarkMode }: SiteHeaderProps) {
           </span>
         </Link>
 
-        <nav aria-label="Main navigation" className="hidden items-center gap-1 xl:flex">
-          {navigation.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) => `rounded-md px-2.5 py-2 text-[13px] font-semibold transition-colors ${isActive ? 'bg-[#e9efe8] text-[#145b3a] dark:bg-emerald-900/60 dark:text-school-gold' : 'text-[#526257] hover:bg-[#f1f3ed] hover:text-[#145b3a] dark:text-emerald-100/75 dark:hover:bg-emerald-900/40 dark:hover:text-white'}`}
-            >
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
-
         <div className="flex shrink-0 items-center gap-2">
           <button type="button" onClick={onToggleDarkMode} className="grid size-10 place-items-center rounded-md border border-[#dce3d9] text-[#465b4c] transition-colors hover:bg-[#f1f3ed] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bd982b] dark:border-emerald-800 dark:text-emerald-100 dark:hover:bg-emerald-900/50" aria-label={isDarkMode ? 'Switch to light theme' : 'Switch to dark theme'}>
             {isDarkMode ? <Sun className="size-4" aria-hidden="true" /> : <Moon className="size-4" aria-hidden="true" />}
@@ -89,9 +76,10 @@ export function SiteHeader({ isDarkMode, onToggleDarkMode }: SiteHeaderProps) {
                 {item.label}
               </NavLink>
             ))}
-            <div className="mt-2 grid grid-cols-2 gap-2 border-t border-[#e5e8e1] pt-3 dark:border-emerald-900">
+            <div className="mt-2 grid grid-cols-1 gap-2 border-t border-[#e5e8e1] pt-3 dark:border-emerald-900 sm:grid-cols-3">
               <Link onClick={closeMenu} to="/student-portal" className="rounded-md border border-[#cbd9ce] px-3 py-2.5 text-center text-sm font-bold text-[#145b3a] dark:border-emerald-700 dark:text-emerald-50">Student portal</Link>
               <Link onClick={closeMenu} to="/admissions/apply" className="rounded-md bg-[#145b3a] px-3 py-2.5 text-center text-sm font-bold text-white">Start application</Link>
+              <Link onClick={closeMenu} to="/staff" className="rounded-md border border-[#cbd9ce] px-3 py-2.5 text-center text-sm font-bold text-[#145b3a] dark:border-emerald-700 dark:text-emerald-50">Staff sign in</Link>
             </div>
           </nav>
         </div>

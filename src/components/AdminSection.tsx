@@ -188,12 +188,13 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                 {/* Login Form */}
                 <form onSubmit={handleLoginSubmit} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-emerald-200 mb-1.5">
+                    <label htmlFor="staff-email" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-emerald-200 mb-1.5">
                       Institutional email
                     </label>
                     <div className="relative">
                       <User className="w-4 h-4 text-slate-400 dark:text-emerald-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
+                        id="staff-email"
                         type="email"
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
@@ -206,12 +207,13 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-emerald-200 mb-1.5">
+                    <label htmlFor="staff-password" className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-emerald-200 mb-1.5">
                       Security Password
                     </label>
                     <div className="relative">
                       <Lock className="w-4 h-4 text-slate-400 dark:text-emerald-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
+                        id="staff-password"
                         type="password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
