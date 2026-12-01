@@ -54,8 +54,8 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({ isOpen, 
     window.print();
   };
 
-  const studentInfo = fetchedData!.student;
-  const resultInfo = fetchedData!.result;
+  const studentInfo = fetchedData?.student;
+  const resultInfo = fetchedData?.result;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md overflow-y-auto">
@@ -94,7 +94,7 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({ isOpen, 
 
         {/* Modal Body */}
         <div className="p-4 sm:p-6 lg:p-8 overflow-y-auto flex-1">
-          {!showResult ? (
+          {!showResult || !studentInfo || !resultInfo ? (
             /* Portal Login View */
             <div className="max-w-md mx-auto py-4 space-y-6">
               
@@ -119,12 +119,14 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({ isOpen, 
 
               <form onSubmit={handleLogin} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  <label htmlFor="result-admission-number" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Student Admission Number
                   </label>
                   <input
+                    id="result-admission-number"
                     type="text"
                     required
+                    autoComplete="username"
                     placeholder="Student admission number"
                     value={admissionNo}
                     onChange={(e) => setAdmissionNo(e.target.value)}
@@ -134,11 +136,15 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({ isOpen, 
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  <label htmlFor="result-pin" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Result PIN / Scratch Card Serial
                   </label>
                   <input
-                    type="text"
+                    id="result-pin"
+                    type="password"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={12}
                     required
                     placeholder="12-digit result PIN"
                     value={pin}
@@ -150,10 +156,11 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({ isOpen, 
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    <label htmlFor="result-term" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                       Academic Term
                     </label>
                     <select
+                      id="result-term"
                       value={term}
                       onChange={(e) => setTerm(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs"
@@ -166,10 +173,11 @@ export const StudentPortalModal: React.FC<StudentPortalModalProps> = ({ isOpen, 
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    <label htmlFor="result-session" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
                       Academic Session (optional)
                     </label>
                     <input
+                      id="result-session"
                       type="text"
                       value={session}
                       onChange={(e) => setSession(e.target.value)}

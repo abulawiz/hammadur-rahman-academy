@@ -9,14 +9,14 @@
   }
 
   body {
-    background-color: #046a38;
-    color: #f8fafc;
+    background-color: #fbfaf6;
+    color: #173b2b;
     min-height: 100vh;
   }
 
   html.dark body {
-    background-color: #03542c;
-    color: #f8fafc;
+    background-color: #0b2419;
+    color: #f0f7f1;
   }
 
   html.dark {

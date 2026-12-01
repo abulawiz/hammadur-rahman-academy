@@ -60,7 +60,7 @@ export const AdmissionsSection: React.FC<AdmissionsSectionProps> = ({ onOpenAppl
           onClick={onOpenApply}
           className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-school-gold px-5 py-3 text-sm font-semibold text-emerald-950 transition-colors hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#023a1e]"
         >
-          Contact admissions <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          Start an application <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
     </div>
