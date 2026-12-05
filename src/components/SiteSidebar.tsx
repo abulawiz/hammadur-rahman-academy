@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import {
   BookOpen,
   CalendarDays,
+  CreditCard,
   GraduationCap,
   Home,
   Info,
@@ -71,6 +72,9 @@ export function SiteSidebar({ isOpen, onClose }: SiteSidebarProps) {
         <div onClick={onClose} className="mt-3 flex flex-col gap-1">
           <Link to="/student-portal" className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-[#526257] transition-colors hover:bg-white/80 hover:text-[#145b3a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bd982b] dark:text-emerald-100/75 dark:hover:bg-emerald-900/60 dark:hover:text-white">
             <UserRound aria-hidden="true" className="size-4 shrink-0" /> Student results
+          </Link>
+          <Link to="/fees" className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-[#526257] transition-colors hover:bg-white/80 hover:text-[#145b3a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bd982b] dark:text-emerald-100/75 dark:hover:bg-emerald-900/60 dark:hover:text-white">
+            <CreditCard aria-hidden="true" className="size-4 shrink-0" /> School fees
           </Link>
           <Link to="/admissions/apply" className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-[#526257] transition-colors hover:bg-white/80 hover:text-[#145b3a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#bd982b] dark:text-emerald-100/75 dark:hover:bg-emerald-900/60 dark:hover:text-white">
             <Newspaper aria-hidden="true" className="size-4 shrink-0" /> Apply for admission
