@@ -18,6 +18,7 @@ import {
   Laptop
 } from 'lucide-react';
 import { api } from '../services/api';
+import { supabase } from '../services/supabase';
 
 interface AdminSectionProps {
   adminUser: any;
@@ -56,6 +57,31 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
       setSuccessMsg(`Welcome, ${res.admin.fullName}!`);
     } catch (err: any) {
       setError(err.message || 'Unable to sign in. Please check your credentials and try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handlePasswordReset = async () => {
+    const email = username.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError('Enter your email address above to receive a password setup link.');
+      return;
+    }
+    setLoading(true);
+    setError('');
+    setSuccessMsg('');
+    try {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: import.meta.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL || `${window.location.origin}/auth/callback`,
+      });
+      if (resetError) {
+        setError(resetError.status === 429 ? 'Too many requests. Please wait before trying again.' : 'Unable to send the link right now. Please try again later.');
+      } else {
+        setSuccessMsg('If this email has an account, a password setup link has been sent. Check your inbox and spam folder.');
+      }
+    } catch {
+      setError('Unable to send the link right now. Please try again later.');
     } finally {
       setLoading(false);
     }
@@ -177,14 +203,6 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                   </div>
                 </div>
 
-                {/* Error Banner */}
-                {error && (
-                  <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-300 text-xs flex items-center gap-2.5 mb-5 animate-in fade-in">
-                    <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
-                    <span>{error}</span>
-                  </div>
-                )}
-
                 {/* Login Form */}
                 <form onSubmit={handleLoginSubmit} className="space-y-4">
                   <div>
@@ -244,6 +262,20 @@ export const AdminSection: React.FC<AdminSectionProps> = ({
                     </button>
                   </div>
                 </form>
+                <button type="button" onClick={handlePasswordReset} disabled={loading} className="mt-4 text-sm font-semibold text-emerald-700 underline underline-offset-4 hover:text-emerald-900 disabled:opacity-50 dark:text-emerald-200 dark:hover:text-white">
+                  Set or reset your password
+                </button>
+                {successMsg && (
+                  <div role="status" className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs text-emerald-800 dark:text-emerald-200">
+                    {successMsg}
+                  </div>
+                )}
+                {error && (
+                  <div role="alert" className="mt-4 flex items-center gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-xs text-red-600 dark:text-red-300">
+                    <AlertCircle className="h-4 w-4 shrink-0 text-red-500" />
+                    <span>{error}</span>
+                  </div>
+                )}
 
                 <div className="mt-6 pt-4 border-t border-slate-100 dark:border-emerald-800 text-center">
                   <p className="text-[11px] text-slate-400 dark:text-emerald-300 flex items-center justify-center gap-1.5">

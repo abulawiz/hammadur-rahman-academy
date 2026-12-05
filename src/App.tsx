@@ -6,7 +6,8 @@ import { SiteFooter } from './components/SiteFooter';
 import { SiteHeader } from './components/SiteHeader';
 import { SiteSidebar } from './components/SiteSidebar';
 import { api } from './services/api';
-import { supabase } from './services/supabase';
+import { isPasswordSetupLink, supabase } from './services/supabase';
+import { PasswordSetupPage } from './pages/PasswordSetupPage';
 import { HomePage } from './pages/HomePage';
 import { AboutPage, AcademicsPage, AdmissionsPage, CampusPage, ContactPage, NewsPage, NotFoundPage } from './pages/SchoolPages';
 import { AdmissionApplicationPage, StudentResultsPage } from './pages/PortalPages';
@@ -49,6 +50,8 @@ function AppRoutes({ isDarkMode, onToggleDarkMode }: { isDarkMode: boolean; onTo
   const location = useLocation();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const isStandalonePortal = location.pathname === '/student-portal' || location.pathname === '/admissions/apply';
+
+  if (isPasswordSetupLink || location.pathname === '/auth/callback') return <PasswordSetupPage />;
 
   return (
     <>
