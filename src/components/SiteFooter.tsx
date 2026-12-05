@@ -38,6 +38,7 @@ export function SiteFooter() {
           <span>© {currentYear} Hammadur Rahman Academy Secondary School</span>
           <div className="flex gap-4">
             <Link to="/student-portal" className="hover:text-white">Student results</Link>
+            <Link to="/fees" className="hover:text-white">School fees</Link>
             <Link to="/staff" className="hover:text-white">Staff sign in</Link>
           </div>
         </div>

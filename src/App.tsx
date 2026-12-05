@@ -9,6 +9,7 @@ import { api } from './services/api';
 import { isPasswordSetupLink, supabase } from './services/supabase';
 import { PasswordSetupPage } from './pages/PasswordSetupPage';
 import { HomePage } from './pages/HomePage';
+import { FeesPage } from './pages/FeesPage';
 import { AboutPage, AcademicsPage, AdmissionsPage, CampusPage, ContactPage, NewsPage, NotFoundPage } from './pages/SchoolPages';
 import { AdmissionApplicationPage, StudentResultsPage } from './pages/PortalPages';
 
@@ -32,6 +33,7 @@ function RouteMetadata() {
       '/campus': 'Campus Life | Hammadur Rahman Academy',
       '/news': 'News & Calendar | Hammadur Rahman Academy',
       '/contact': 'Contact | Hammadur Rahman Academy',
+      '/fees': 'School Fees | Hammadur Rahman Academy',
       '/student-portal': 'Student Results Portal | Hammadur Rahman Academy',
       '/staff': 'Staff Portal | Hammadur Rahman Academy',
     };
@@ -69,6 +71,7 @@ function AppRoutes({ isDarkMode, onToggleDarkMode }: { isDarkMode: boolean; onTo
             <Route path="/campus" element={<CampusPage />} />
             <Route path="/news" element={<NewsPage />} />
             <Route path="/contact" element={<ContactPage />} />
+            <Route path="/fees" element={<FeesPage />} />
             <Route path="/student-portal" element={<StudentResultsPage />} />
             <Route path="/staff" element={<StaffPage />} />
             <Route path="*" element={<NotFoundPage />} />
