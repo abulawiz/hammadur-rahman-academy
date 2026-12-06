@@ -11,6 +11,7 @@ import { NewsEventsSection } from './components/NewsEventsSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { StudentPortalModal } from './components/StudentPortalModal';
+import { AdminArea } from './components/AdminArea';
 
 export function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -48,6 +49,8 @@ export function App() {
   const openStudentPortal = () => setIsStudentPortalOpen(true);
   const scrollToAcademics = () => document.getElementById('academics')?.scrollIntoView({ behavior: 'smooth' });
   const toggleDarkMode = () => setIsDarkMode((previous) => !previous);
+
+  if (window.location.pathname === '/admin' || window.location.pathname === '/login') return <AdminArea />;
 
   return (
     <div className="min-h-screen bg-[#046a38] font-sans text-slate-100 selection:bg-school-gold selection:text-emerald-950 transition-colors duration-300 dark:bg-[#03542c]">

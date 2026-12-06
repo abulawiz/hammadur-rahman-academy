@@ -105,6 +105,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Top Bar Right: Theme Mode Toggle */}
           <div className="flex items-center gap-2">
+            <a href="/admin" className="rounded-md px-2 py-1 text-xs font-semibold text-emerald-100 hover:text-school-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-school-gold">Staff sign in</a>
             <button
               onClick={onToggleDarkMode}
               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-950/80 hover:bg-emerald-900 text-school-gold border border-emerald-700/60 hover:border-school-gold/60 transition-all text-[11px] font-semibold shadow-sm"

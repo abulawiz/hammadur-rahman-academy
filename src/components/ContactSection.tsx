@@ -92,8 +92,8 @@ export const ContactSection: React.FC = () => {
                   <input className="min-h-11 w-full rounded-lg border border-emerald-700 bg-emerald-950/70 px-3 text-sm text-white placeholder:text-emerald-200/50 focus:border-school-gold focus:outline-none focus:ring-2 focus:ring-school-gold/40" id="inquiry-email" name="email" type="email" autoComplete="email" maxLength={254} required />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-sm font-medium text-emerald-50" htmlFor="inquiry-phone">Phone (optional)</label>
-                  <input className="min-h-11 w-full rounded-lg border border-emerald-700 bg-emerald-950/70 px-3 text-sm text-white placeholder:text-emerald-200/50 focus:border-school-gold focus:outline-none focus:ring-2 focus:ring-school-gold/40" id="inquiry-phone" name="phone" type="tel" autoComplete="tel" maxLength={40} />
+                  <label className="mb-1.5 block text-sm font-medium text-emerald-50" htmlFor="inquiry-phone">Phone number</label>
+                  <input className="min-h-11 w-full rounded-lg border border-emerald-700 bg-emerald-950/70 px-3 text-sm text-white placeholder:text-emerald-200/50 focus:border-school-gold focus:outline-none focus:ring-2 focus:ring-school-gold/40" id="inquiry-phone" name="phone" type="tel" autoComplete="tel" minLength={7} maxLength={30} required />
                 </div>
                 <div>
                   <label className="mb-1.5 block text-sm font-medium text-emerald-50" htmlFor="inquiry-type">What is this about?</label>
